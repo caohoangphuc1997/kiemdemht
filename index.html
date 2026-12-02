@@ -2867,7 +2867,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
 (function () {
   'use strict';
   var E = BTSExpr, U = BTSUtil;
-  var APP_VER = '0.4';
+  var APP_VER = '0.4.1';
   var SCHEMA = 'btsmart-hientruong/0.3', SCHEMA_V1 = 'btsmart-hientruong/0.1';
   var CAT = BTSCatalog;
 
@@ -3379,7 +3379,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       html += '<div class="card"><h2>Đã chốt</h2><dl class="kv"><dt>Mã biên bản</dt><dd class="hash">' + esc(h.ma) + '</dd><dt>Phiên bản</dt><dd>' + h.version + '</dd>' +
         '<dt>Chốt lúc</dt><dd>' + esc(vnDateTime(h.lockedAt)) + '</dd><dt>Mã kiểm tra</dt><dd class="hash">' + short(h.hash) + '<br><span class="small mut" style="font-weight:400">' + esc(h.hash) + '</span></dd></dl>' +
         '<div class="row" style="margin-top:12px"><button class="btn pri" data-act="print">Xem &amp; in biên bản</button><button class="btn pri" data-act="xlsx-in">Excel để in (gửi máy tính)</button></div>' +
-        '<p class="small mut" style="margin:6px 0 0">Excel để in: dàn sẵn từng tờ A4 như biên bản (chữ ký, mã kiểm tra, QR), mở bằng Excel là in được; trang tính được khóa để tránh sửa nhầm.</p>' +
+        '<p class="small mut" style="margin:6px 0 0">Excel để in: dàn sẵn từng tờ A4, phần ký xác nhận ở tờ cuối; tờ nào cũng có mã biên bản, mã kiểm tra và QR. Mở bằng Excel là in được; trang tính được khóa để tránh sửa nhầm.</p>' +
         '<div class="row" style="margin-top:8px"><button class="btn" data-act="verify">Kiểm tra toàn vẹn</button><button class="btn" data-act="xlsx">Excel dữ liệu</button><button class="btn" data-act="json">JSON cho BTSmart</button></div>' +
         '<h3>Phát hiện sai sau khi đã ký?</h3><p class="small mut" style="margin-top:0">Không sửa đè. Tạo phiên bản điều chỉnh, in và ký lại; phiên bản cũ vẫn được lưu kèm mã kiểm tra.</p>' +
         '<button class="btn danger" data-act="newver">Tạo phiên bản điều chỉnh</button></div>';
@@ -3731,29 +3731,46 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     var tdp = 'ĐD. Tổ dân phố ' + (trim(h.toDanPho) || '…………');
     var team = String(p.toKiemDem || '').split('\n').map(trim).filter(Boolean);
     var dv1 = trim(p.donVi1), dv2 = trim(p.donVi2), note = trim(p.ghiChuCuoi);
-    var metaSample = draft ? 'BẢN NHÁP – CHƯA CHỐT, KHÔNG DÙNG ĐỂ KÝ XÁC NHẬN\nMã biên bản: ' + h.ma + ' · Phiên bản ' + h.version + ' · Tờ 99/99\n' + note
-      : 'Mã biên bản: ' + h.ma + ' · Phiên bản ' + h.version + ' · Tờ 99/99 · Mã kiểm tra: ' + short(h.hash) + ' · Chốt lúc ' + vnDateTime(h.lockedAt) + '\n' + note;
-    var ft = { gap: 5, f1: hOf(Math.max(lines(dateTxt, 0, 2, false, true), lines(tdp, 3, 5, true))), f2: hOf(1), sign: 40,
+    var metaSample = draft ? 'BẢN NHÁP – CHƯA CHỐT, KHÔNG DÙNG ĐỂ KÝ XÁC NHẬN\nMã biên bản: ' + h.ma + ' · Phiên bản ' + h.version + ' · Tờ 99/99 (ký xác nhận ở tờ 99)\n' + note
+      : 'Mã biên bản: ' + h.ma + ' · Phiên bản ' + h.version + ' · Tờ 99/99 (ký xác nhận ở tờ 99) · Mã kiểm tra: ' + short(h.hash) + ' · Chốt lúc ' + vnDateTime(h.lockedAt) + '\n' + note;
+    var ft = { gap: 5, f1: hOf(Math.max(lines(dateTxt, 0, 2, false, true), lines(tdp, 3, 5, true))), f2: hOf(1), sign: 48,
       f4: hOf(Math.max(lines(dv1, 0, 2, true, false, 10.5), lines(dv2, 3, 5, true, false, 10.5)), 10.5), f5: hOf(1),
       f6: hOf(Math.max(lines('(Ký, ghi rõ họ tên)', 0, 1, false, true, 11), lines('(Ký tên, đóng dấu)', 2, 2, false, true, 11), lines('(Ký tên, đóng dấu)', 5, 5, false, true, 11)), 11),
-      team: 21, gap2: 3, meta: draft ? hOf(lines(metaSample, 0, 5, true, false, 9), 9) : Math.max(52, hOf(lines(metaSample, 2, 5, true, false, 9), 9)) };
+      team: 26, gap2: 4, meta: draft ? hOf(lines(metaSample, 0, 5, true, false, 9), 9) : Math.max(52, hOf(lines(metaSample, 2, 5, true, false, 9), 9)) };
     var HEAD = hd.title + hd.duAn + hd.chu + hd.dc + hd.gap + hd.th;
-    var FOOT = ft.gap + ft.f1 + ft.f2 + ft.sign + ft.f4 + ft.f5 + ft.f6 + 3 * ft.team + ft.gap2 + ft.meta;
-    var budget = Math.max(120, FORM_PAGE - HEAD - FOOT);
+    var SIGN = ft.gap + ft.f1 + ft.f2 + ft.sign + ft.f4 + ft.f5 + ft.f6 + 3 * ft.team;     /* phần ký xác nhận – chỉ in ở tờ cuối */
+    var META = ft.gap2 + ft.meta;                                                         /* mã biên bản, mã kiểm tra, QR – in ở mọi tờ */
+    var budget = Math.max(160, FORM_PAGE - HEAD - META), budgetLast = Math.max(100, budget - SIGN);
 
-    /* 3) chia tờ: thêm dòng đến khi đầy; tên nhóm không nằm trơ trọi cuối tờ; tờ sau ghi “(tiếp)” */
-    var pages = [], start = 0;
+    /* 3) chia tờ: các tờ đầu chỉ có bảng nên chứa được nhiều dòng; tờ cuối phải còn đủ chỗ cho phần ký.
+          Tên nhóm không nằm trơ trọi cuối tờ; tờ sau ghi “(tiếp)” */
+    var contCache = {};
+    function contOf(idx) {
+      if (idx === 0 || rows[idx].k === 'g' || !ctx[idx]) return null;
+      if (!contCache[idx]) { var c = { t: ctx[idx].t + ' (tiếp)', cap: ctx[idx].cap }; c.ht = hOf(lines(c.t, 1, 4, true, c.cap === 2, TS), TS); contCache[idx] = c; }
+      return contCache[idx];
+    }
+    function hgt(a, b) { var c = contOf(a), u = c ? c.ht : 0; for (var k = a; k < b; k++) u += rows[k].ht; return u; }
+    var cuts = [], start = 0;                                                             /* mỗi tờ: [đầu, cuối) theo chỉ số dòng */
     while (start < rows.length) {
-      var used = 0, i = start, cont = null;
-      if (start > 0 && rows[start].k !== 'g' && ctx[start]) {
-        cont = { t: ctx[start].t + ' (tiếp)', cap: ctx[start].cap };
-        cont.ht = hOf(lines(cont.t, 1, 4, true, cont.cap === 2, TS), TS); used += cont.ht;
-      }
+      var used = hgt(start, start), i = start;
       while (i < rows.length && (i === start || used + rows[i].ht <= budget)) { used += rows[i].ht; i++; }
       if (i < rows.length) { var j = i; while (j - 1 > start && rows[j - 1].k === 'g') j--; if (j < i && j > start) i = j; }
-      pages.push({ cont: cont, rows: rows.slice(start, i) });
-      start = i;
+      cuts.push([start, i]); start = i;
     }
+    var L = cuts[cuts.length - 1];
+    if (hgt(L[0], L[1]) > budgetLast) {
+      /* tờ cuối không đủ chỗ ký: chuyển vài dòng cuối (ít nhất 3 hạng mục nếu vừa) sang một tờ ký riêng */
+      var best = null, nItem = 0;
+      for (var m = L[1] - 1; m > L[0]; m--) {
+        if (hgt(m, L[1]) > budgetLast) break;
+        if (rows[m].k === 'm') nItem++;
+        if (rows[m - 1].k !== 'g') { best = m; if (nItem >= 3) break; }
+      }
+      if (best === null) best = L[1] - 1;
+      cuts[cuts.length - 1] = [L[0], best]; cuts.push([best, L[1]]);
+    }
+    var pages = cuts.map(function (c) { return { cont: contOf(c[0]), rows: rows.slice(c[0], c[1]) }; });
     var N = pages.length;
 
     /* 4) ghi ô */
@@ -3783,17 +3800,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       heights[r] = hd.th; cell(0, 'STT', S.th); merge(1, 2, 'Danh mục tài sản', S.th); cell(3, 'ĐVT', S.th); cell(4, 'Thông số kích thước', S.th); cell(5, 'Số lượng', S.th); r++;
       if (pg.cont) bodyRow({ k: 'g', cap: pg.cont.cap, t: pg.cont.t, ht: pg.cont.ht });
       pg.rows.forEach(bodyRow);
-      heights[r] = ft.gap; r++;
-      heights[r] = ft.f1; merge(0, 2, dateTxt, S.fI); merge(3, 5, tdp, S.fB); r++;
-      heights[r] = ft.f2; merge(0, 2, '(Chủ hộ ký, ghi rõ họ tên)', S.fI); merge(3, 5, '(Ký, ghi rõ họ tên)', S.fI); r++;
-      heights[r] = ft.sign; r++;                          /* chỗ chủ hộ, tổ dân phố ký */
-      heights[r] = ft.f4; merge(0, 2, dv1, S.org); merge(3, 5, dv2, S.org); r++;
-      heights[r] = ft.f5; merge(0, 1, 'CÁN BỘ', S.fB); cell(2, 'LÃNH ĐẠO', S.fB); merge(3, 4, 'CÁN BỘ', S.fB); cell(5, 'LÃNH ĐẠO', S.fB); r++;
-      heights[r] = ft.f6; merge(0, 1, '(Ký, ghi rõ họ tên)', S.fI11); cell(2, '(Ký tên, đóng dấu)', S.fI11); merge(3, 4, '(Ký, ghi rõ họ tên)', S.fI11); cell(5, '(Ký tên, đóng dấu)', S.fI11); r++;
-      for (var t = 0; t < 3; t++) { heights[r] = ft.team; merge(0, 1, (t + 1) + '. ' + (team[t] || ''), S.team); r++; }
+      if (pi === N - 1) {                                   /* phần ký xác nhận: chỉ tờ cuối */
+        heights[r] = ft.gap; r++;
+        heights[r] = ft.f1; merge(0, 2, dateTxt, S.fI); merge(3, 5, tdp, S.fB); r++;
+        heights[r] = ft.f2; merge(0, 2, '(Chủ hộ ký, ghi rõ họ tên)', S.fI); merge(3, 5, '(Ký, ghi rõ họ tên)', S.fI); r++;
+        heights[r] = ft.sign; r++;                          /* chỗ chủ hộ, tổ dân phố ký */
+        heights[r] = ft.f4; merge(0, 2, dv1, S.org); merge(3, 5, dv2, S.org); r++;
+        heights[r] = ft.f5; merge(0, 1, 'CÁN BỘ', S.fB); cell(2, 'LÃNH ĐẠO', S.fB); merge(3, 4, 'CÁN BỘ', S.fB); cell(5, 'LÃNH ĐẠO', S.fB); r++;
+        heights[r] = ft.f6; merge(0, 1, '(Ký, ghi rõ họ tên)', S.fI11); cell(2, '(Ký tên, đóng dấu)', S.fI11); merge(3, 4, '(Ký, ghi rõ họ tên)', S.fI11); cell(5, '(Ký tên, đóng dấu)', S.fI11); r++;
+        for (var t = 0; t < 3; t++) { heights[r] = ft.team; merge(0, 1, (t + 1) + '. ' + (team[t] || ''), S.team); r++; }
+      }
       heights[r] = ft.gap2; r++;
       heights[r] = ft.meta;
-      var tag = 'Tờ ' + (pi + 1) + '/' + N;
+      var tag = 'Tờ ' + (pi + 1) + '/' + N + (pi < N - 1 ? ' (ký xác nhận ở tờ ' + N + ')' : '');
       if (draft) {
         merge(0, 5, [{ t: 'BẢN NHÁP – CHƯA CHỐT, KHÔNG DÙNG ĐỂ KÝ XÁC NHẬN', b: true, sz: 9 }, { t: '\nMã biên bản: ' + h.ma + ' · Phiên bản ' + h.version + ' · ' + tag + '\n' + note, sz: 9 }], S.meta);
       } else {
@@ -3805,7 +3824,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     });
     var mark = [draft ? 'BẢN NHÁP – CHƯA CHỐT, KHÔNG DÙNG ĐỂ KÝ' : '', h.sample ? 'DỮ LIỆU MẪU' : ''].filter(Boolean).join(' · ');
     return {
-      pages: N, items: no,
+      pages: N, items: no, layout: pages.map(function (pg) { return pg.rows.filter(function (x) { return x.k === 'm'; }).length; }),
       spec: { sheetName: 'Biên bản', title: (p.tieuDe || '') + ' – ' + (h.chuSuDung || ''), widths: FORM_W, cells: cells, merges: merges, heights: heights,
         breaks: breaks, images: images, printArea: [0, 0, r - 1, 5], lastRow: r - 1, protect: !draft, scale: FORM_SCALE,
         margins: { l: 0.6, r: 0.4, t: 0.45, b: 0.45, h: 0.2, f: 0.2 }, header: mark ? '&C&"Times New Roman,Bold"&11' + mark.replace(/&/g, '&&') : '' }

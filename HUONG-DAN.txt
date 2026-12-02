@@ -1,4 +1,4 @@
-BTSmart Hiện trường – bản thử 0.4
+BTSmart Hiện trường – bản thử 0.4.1
 
 ĐƯA LÊN GITHUB PAGES
 1. Giải nén file zip, được thư mục có 7 file (index.html, sw.js, manifest.webmanifest, 2 biểu tượng, don-gia.xlsx, file này).
@@ -37,8 +37,11 @@ NHẬP KHỐI LƯỢNG (bàn phím số)
 
 EXCEL ĐỂ IN (gửi về máy tính)
 - Tab "Chốt & in": sau khi chốt, bấm "Excel để in (gửi máy tính)". Chưa chốt thì nút là "Excel bản nháp".
-- File dàn sẵn từng tờ A4 giống biên bản: tiêu đề, bảng, ô chữ ký các bên ở mỗi tờ, mã biên bản, mã kiểm tra và mã QR.
+- File dàn sẵn từng tờ A4: tiêu đề, bảng hạng mục; PHẦN KÝ XÁC NHẬN CHỈ Ở TỜ CUỐI (VD 10 tờ thì tờ 10 có chữ ký).
+  Tờ nào cũng có mã biên bản, mã kiểm tra, mã QR và dòng "ký xác nhận ở tờ N" để không lẫn tờ.
+  Tờ cuối luôn có ít nhất vài hạng mục cùng phần ký, không để tờ ký trơ trọi.
   Mở bằng Excel (hoặc WPS) là in được, không cần chỉnh lề. Bản nháp có dòng "BẢN NHÁP – CHƯA CHỐT" ở đầu mỗi trang.
+- Nên đóng dấu giáp lai các tờ khi lưu hồ sơ, vì các tờ trước không có chữ ký.
 - Bản đã chốt được khóa trang tính để tránh sửa nhầm. Nếu thấy sai số liệu thì sửa trên điện thoại bằng
   "Tạo phiên bản điều chỉnh" rồi xuất lại – không sửa trong Excel, vì bản in phải khớp mã kiểm tra.
 - Điện thoại cho gửi file trực tiếp (thường là iPhone) sẽ hiện nút "Gửi file…" để chọn Zalo, Mail…;
