@@ -2198,14 +2198,43 @@ var BTSCatalog = (function () {
     if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
     return [{ name: 'CSV', rows: rows }];
   }
+  /* JSON (VD data.json của app tra cứu): tìm mọi danh sách mục ở 2 tầng đầu – mỗi danh sách là một “sheet”;
+     chuỗi ở tầng trên cùng có chữ “văn bản / quyết định” được giữ làm tên văn bản áp dụng */
+  var JSON_NAMES = { 'tai san': 'Tài sản', 'cay coi': 'Cây cối', 'cay': 'Cây cối', 'items': 'JSON', 'data': 'JSON' };
+  function flat(o) {
+    var r = {};
+    Object.keys(o || {}).forEach(function (k) {
+      var v = o[k];
+      if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).forEach(function (k2) { var w = v[k2]; if (w === null || typeof w !== 'object') r[k + ' ' + k2] = w; });
+      else if (Array.isArray(v)) r[k] = v.filter(function (x) { return x === null || typeof x !== 'object'; }).join(', ');
+      else r[k] = v;
+    });
+    return r;
+  }
+  function listToRows(d) {
+    if (Array.isArray(d[0])) return d;
+    var keys = [], fl = d.map(flat);
+    fl.forEach(function (o) { Object.keys(o).forEach(function (key) { if (keys.indexOf(key) < 0) keys.push(key); }); });
+    return [keys].concat(fl.map(function (o) { return keys.map(function (key) { return o[key] === undefined || o[key] === null ? '' : o[key]; }); }));
+  }
+  function isList(v) { return Array.isArray(v) && v.length >= 1 && v.every(function (x) { return x && typeof x === 'object'; }); }
   function readJson(text) {
-    var d = JSON.parse(text.replace(/^﻿/, ''));
-    if (!Array.isArray(d)) { for (var k in d) if (Array.isArray(d[k])) { d = d[k]; break; } }
-    if (!Array.isArray(d) || !d.length) throw new Error('File JSON không có danh sách đơn giá');
-    if (Array.isArray(d[0])) return [{ name: 'JSON', rows: d }];
-    var keys = [];
-    d.forEach(function (o) { Object.keys(o || {}).forEach(function (key) { if (keys.indexOf(key) < 0) keys.push(key); }); });
-    return [{ name: 'JSON', rows: [keys].concat(d.map(function (o) { return keys.map(function (key) { return o[key] === undefined || o[key] === null ? '' : o[key]; }); })) }];
+    var d = JSON.parse(text.replace(/^﻿/, '')), sheets = [], vb = [];
+    if (isList(d)) sheets.push({ name: 'JSON', rows: listToRows(d) });
+    else if (d && typeof d === 'object') {
+      (function walk(o, depth, label) {
+        Object.keys(o).forEach(function (k) {
+          var v = o[k], nk = normText(String(k).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' '));
+          if (isList(v)) sheets.push({ name: JSON_NAMES[nk] || (label ? label + ' – ' : '') + k, rows: listToRows(v) });
+          else if (typeof v === 'string' && depth <= 1 && /van ban|quyet dinh|can cu/.test(nk + ' ' + normText(v).slice(0, 40))) vb.push(clean(v));
+          else if (Array.isArray(v) && depth === 0 && /van ban|quyet dinh|can cu/.test(nk)) v.forEach(function (x) { if (typeof x === 'string') vb.push(clean(x)); else if (x && typeof x === 'object') vb.push(clean(Object.keys(x).map(function (q) { return x[q]; }).join(' – '))); });
+          else if (v && typeof v === 'object' && !Array.isArray(v) && depth < 1) walk(v, depth + 1, k);
+        });
+      })(d, 0, '');
+    }
+    if (!sheets.length) throw new Error('File JSON không có danh sách đơn giá');
+    if (vb.length) sheets[0].vb = vb;
+    return sheets;
   }
   /* Nhận dạng loại file theo nội dung */
   function readAny(bytes) {
@@ -2398,7 +2427,7 @@ var BTSCatalog = (function () {
     /* Mã ổn định theo nội dung: chèn/xóa dòng khác hay đổi giá thì mã của mục không đổi */
     var seen = {};
     items.forEach(function (it) {
-      var base = fnv(sheetName + '|' + it.path + '|' + it.ten + '|' + it.dvt), id = base, n = 2;
+      var base = fnv((flat ? '' : sheetName) + '|' + it.path + '|' + it.ten + '|' + it.dvt), id = base, n = 2;
       while (seen[id]) id = base + '-' + (n++);
       seen[id] = 1; it.id = id;
     });
@@ -2408,6 +2437,7 @@ var BTSCatalog = (function () {
   function docInfo(sheets) {
     var vb = [];
     (sheets || []).forEach(function (s) {
+      if (s.vb) s.vb.forEach(function (x) { if (x && vb.indexOf(x) < 0) vb.push(x); });
       if (normText(s.name).indexOf('thong tin') < 0) return;
       (s.rows || []).forEach(function (r) { if (r && /van ban/.test(normText(r[0])) && clean(r[1])) vb.push(clean(r[1])); });
     });
@@ -2542,7 +2572,7 @@ var BTSCatalog = (function () {
     inflateRaw: inflateRaw, unzip: unzip, readXlsx: readXlsx, readCsv: readCsv, readJson: readJson, readAny: readAny,
     detect: detect, detectRow: detectRow, extract: extract, normText: normText, normUnit: normUnit, parseMoney: parseMoney,
     buildIndex: buildIndex, search: search, DEFAULT_ABBR: DEFAULT_ABBR, DEFAULT_ABBR_V02: DEFAULT_ABBR_V02, headingLevel: headingLevel,
-    unitBase: unitBase, makeLabel: makeLabel, docInfo: docInfo, rangeOf: rangeOf, PARSER: 3
+    unitBase: unitBase, makeLabel: makeLabel, docInfo: docInfo, rangeOf: rangeOf, PARSER: 4
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = BTSCatalog;
@@ -2869,7 +2899,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
 (function () {
   'use strict';
   var E = BTSExpr, U = BTSUtil;
-  var APP_VER = '0.5';
+  var APP_VER = '0.6';
   var SCHEMA = 'btsmart-hientruong/0.3', SCHEMA_V1 = 'btsmart-hientruong/0.1';
   var CAT = BTSCatalog;
 
@@ -4188,8 +4218,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     var d = $('#dg-imp'); if (d) d.remove(); imp = null;
     setCatalog({ meta: meta, items: items }).then(function () { toast('Đã nạp ' + items.length + ' mục đơn giá'); if (state.view === 'settings' || state.view === 'hoso') render(); });
   }
+  /* Dán link app tra cứu (…github.io/tracuu/ hoặc …/index.html) thì tự hiểu là file data.json bên cạnh */
+  function priceUrl(u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    if (/\/$/.test(u)) return u + 'data.json';
+    if (/\.html?(\?.*)?$/i.test(u)) return u.replace(/[^\/]*\.html?(\?.*)?$/i, 'data.json');
+    if (/^https?:\/\/[^\/]+\.github\.io\/[^\/.?#]+$/i.test(u)) return u + '/data.json';
+    return u;
+  }
   function fetchCatalog(manual) {
-    var url = String(state.project.dgUrl || '').trim();
+    var url = priceUrl(state.project.dgUrl);
     if (!url) { if (manual) toast('Chưa nhập đường link file đơn giá', true); return; }
     fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('máy chủ trả lỗi ' + r.status); return r.arrayBuffer(); })
       .then(function (buf) {
@@ -4218,7 +4257,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     return '<div class="card"><h2>Bảng đơn giá – tìm nhanh khi gõ tên hạng mục</h2><p class="small" style="margin-top:0">' + st + '</p>' +
       '<div class="row"><label class="btn pri">Nạp từ file Excel/CSV<input type="file" accept=".xlsx,.csv,.json" data-dgfile style="display:none"></label>' +
       '<button class="btn" data-act="dg-url">Cập nhật từ đường link</button></div>' +
-      '<label class="f" style="margin-top:10px"><span>Đường link file đơn giá (đặt cùng thư mục app trên GitHub thì chỉ cần ghi tên file)</span><input class="in" data-pf="dgUrl" value="' + esc(p.dgUrl) + '" placeholder="don-gia.xlsx"></label>' +
+      '<label class="f" style="margin-top:10px"><span>Nguồn bảng đơn giá: dán link app tra cứu (VD https://ten.github.io/tracuu/) để dùng chung data.json – đổi giá chỉ tải lên một lần. Hoặc ghi tên file đặt cùng thư mục app (don-gia.xlsx)</span><input class="in" data-pf="dgUrl" value="' + esc(p.dgUrl) + '" placeholder="don-gia.xlsx"></label>' +
       '<label class="chk"><input type="checkbox" data-pf="dgAuto"' + (p.dgAuto ? ' checked' : '') + '> Tự kiểm tra bản mới khi mở app (lúc có mạng)</label>' +
       '<label class="chk"><input type="checkbox" data-pf="dgHienGia"' + (p.dgHienGia ? ' checked' : '') + '> Hiện đơn giá trong kết quả tìm (nên tắt khi đưa máy cho hộ dân xem)</label>' +
       '<label class="f" style="margin-top:10px"><span>Chữ viết tắt khi tìm – mỗi dòng “VIẾT TẮT = cụm từ đầy đủ”, sửa theo thói quen ghi chép của tổ</span><textarea class="in" data-pf="dgVietTat" rows="6">' + esc(p.dgVietTat) + '</textarea></label>' +

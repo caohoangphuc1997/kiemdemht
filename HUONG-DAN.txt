@@ -1,4 +1,4 @@
-BTSmart Hiện trường – bản thử 0.5
+BTSmart Hiện trường – bản thử 0.6
 
 ĐƯA LÊN GITHUB PAGES
 1. Giải nén file zip, được thư mục có 7 file (index.html, sw.js, manifest.webmanifest, 2 biểu tượng, don-gia.xlsx, file này).
@@ -6,6 +6,13 @@ BTSmart Hiện trường – bản thử 0.5
 3. Tải toàn bộ các file lên, giữ nguyên tên. Bật GitHub Pages như đã làm với app tra cứu đơn giá.
 4. Mở đường link trên điện thoại khi có mạng một lần để ứng dụng tự lưu vào máy và tự nạp bảng đơn giá.
 5. Chọn "Thêm vào Màn hình chính" (iPhone: nút Chia sẻ; Android: menu ba chấm). Từ đó mở được cả khi không có sóng.
+
+DÙNG CHUNG BẢNG GIÁ VỚI APP TRA CỨU (khuyên dùng)
+- Cài đặt → ô "Nguồn bảng đơn giá": dán link app tra cứu, VD https://ten-tai-khoan.github.io/tracuu/
+  (dán link trang chủ hay link index.html đều được, app tự tìm file data.json bên cạnh).
+- Từ đó mỗi lần đổi giá chỉ cần: sửa Excel → capnhat.html tạo data.json → tải lên app tra cứu.
+  App hiện trường tự nạp bản mới khi mở lúc có mạng; không cần tải don-gia.xlsx nữa.
+- Các hạng mục đã gắn giá vẫn giữ liên kết khi chuyển nguồn (mã hạng mục giống hệt khi đọc từ Excel).
 
 BẢNG ĐƠN GIÁ (tìm nhanh khi gõ tên hạng mục)
 - File don-gia.xlsx trong thư mục chính là file BTSmart_don_gia.xlsx của app tra cứu (QĐ 16/2026 tài sản, QĐ 27/2026 cây cối),
