@@ -2867,7 +2867,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
 (function () {
   'use strict';
   var E = BTSExpr, U = BTSUtil;
-  var APP_VER = '0.4.1';
+  var APP_VER = '0.4.2';
   var SCHEMA = 'btsmart-hientruong/0.3', SCHEMA_V1 = 'btsmart-hientruong/0.1';
   var CAT = BTSCatalog;
 
@@ -3673,10 +3673,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     download(h.ma + '_v' + h.version + '_' + slug(h.chuSuDung) + '.xlsx', new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   }
   /* ======================= EXCEL ĐỂ IN: dàn sẵn từng tờ A4 giống biên bản ======================= */
-  var FORM_W = [4.5, 19, 13, 6, 22, 11.5];              /* cột A–F: STT | Danh mục (B:C) | ĐVT | Thông số | Số lượng */
+  /* Cột A–F: STT | Danh mục (B:C) | ĐVT | Thông số | Số lượng. 1 đơn vị độ rộng ≈ 6 pt (Times New Roman 12), tổng 88 đơn vị × 6 pt × 98% ≈ 517 pt,
+     vừa khổ in 548 pt (lề trái 1 cm, phải 0,64 cm) và còn dư ~5% phòng máy dàn chữ rộng hơn – cột cuối không bị đẩy sang trang khác */
+  var FORM_W = [5, 23, 15, 6.5, 26, 12.5];
+  var FORM_MARGIN = { l: 0.4, r: 0.25, t: 0.4, b: 0.35, h: 0.15, f: 0.15 };   /* inch: trái 1,0 cm · phải 0,64 cm · trên 1,0 cm · dưới 0,9 cm */
   /* Độ rộng cột Excel tính theo bề rộng chữ số của phông mặc định (Times New Roman 12) nên đo bằng chính chữ số “0” là sát nhất.
      Trang in thu nhỏ 98% và chừa thêm 10 pt: Excel/WPS/LibreOffice dàn chữ lệch nhau vài phần trăm vẫn không tràn sang trang khác. */
-  var FORM_SCALE = 98, FORM_PAGE = (11.69 - 0.45 - 0.45) * 72 - 10;
+  var FORM_SCALE = 98, FORM_PAGE = (11.69 - FORM_MARGIN.t - FORM_MARGIN.b) * 72 - 10;
   var mctx = null;
   function measurer(b, i, sz) {
     if (!mctx) mctx = document.createElement('canvas').getContext('2d');
@@ -3827,7 +3830,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       pages: N, items: no, layout: pages.map(function (pg) { return pg.rows.filter(function (x) { return x.k === 'm'; }).length; }),
       spec: { sheetName: 'Biên bản', title: (p.tieuDe || '') + ' – ' + (h.chuSuDung || ''), widths: FORM_W, cells: cells, merges: merges, heights: heights,
         breaks: breaks, images: images, printArea: [0, 0, r - 1, 5], lastRow: r - 1, protect: !draft, scale: FORM_SCALE,
-        margins: { l: 0.6, r: 0.4, t: 0.45, b: 0.45, h: 0.2, f: 0.2 }, header: mark ? '&C&"Times New Roman,Bold"&11' + mark.replace(/&/g, '&&') : '' }
+        margins: FORM_MARGIN, header: mark ? '&C&"Times New Roman,Bold"&11' + mark.replace(/&/g, '&&') : '' }
     };
   }
   function exportFormXLSX(h) {

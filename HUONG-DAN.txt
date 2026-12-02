@@ -1,4 +1,4 @@
-BTSmart Hiện trường – bản thử 0.4.1
+BTSmart Hiện trường – bản thử 0.4.2
 
 ĐƯA LÊN GITHUB PAGES
 1. Giải nén file zip, được thư mục có 7 file (index.html, sw.js, manifest.webmanifest, 2 biểu tượng, don-gia.xlsx, file này).
