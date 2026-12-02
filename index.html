@@ -173,7 +173,9 @@ textarea.in{min-height:70px;resize:vertical}
   .sheet:last-child{break-after:auto;page-break-after:auto}
 }
 /* gợi ý tìm đơn giá */
-.sugg{display:none;margin-top:6px;border:1px solid var(--line-s);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sugg{display:none;position:absolute;left:10px;right:10px;z-index:30;max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:1px solid var(--line-s);border-radius:10px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.src-tag{font-size:12px;color:var(--pri-d);background:var(--pri-l);border-radius:6px;padding:2px 8px;margin-top:6px;display:inline-block}
+.part-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .sugg.on{display:block}
 .sg{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:9px 10px;cursor:pointer;font:inherit;color:inherit}
 .sg:last-child{border-bottom:0}
@@ -2867,7 +2869,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
 (function () {
   'use strict';
   var E = BTSExpr, U = BTSUtil;
-  var APP_VER = '0.4.2';
+  var APP_VER = '0.5';
   var SCHEMA = 'btsmart-hientruong/0.3', SCHEMA_V1 = 'btsmart-hientruong/0.1';
   var CAT = BTSCatalog;
 
@@ -3227,9 +3229,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     }
     html += '<div class="row" style="margin-bottom:12px"><input class="in grow" type="search" placeholder="Tìm theo tên, số thửa, mã biên bản" value="' + esc(state.q) + '" data-search>' +
       '<button class="btn pri" data-act="new">+ Hồ sơ mới</button></div>';
+    return html + '<div id="hs-list">' + listHtml(shown, q) + '</div>';
+  }
+  /* Tóm tắt lỗi/cảnh báo của hồ sơ, tính lại chỉ khi hồ sơ thay đổi */
+  var anCache = {};
+  function summaryOf(h) {
+    var c = anCache[h.id];
+    if (!c || c.t !== h.updatedAt || c.l !== h.locked) { var an = analyzeRows(h); c = anCache[h.id] = { t: h.updatedAt, l: h.locked, items: an.items, errors: an.errors, warns: an.warns }; }
+    return c;
+  }
+  function shownList() {
+    var q = state.q.trim().toLowerCase(), list = state.list.slice().sort(function (a, b) { return b.updatedAt - a.updatedAt; });
+    return { q: q, list: q ? list.filter(function (h) { return (h.chuSuDung + ' ' + h.thuaDat + ' ' + h.ma + ' ' + h.diaChi).toLowerCase().indexOf(q) >= 0; }) : list };
+  }
+  function listHtml(shown, q) {
+    var html = '';
     if (!shown.length) html += '<div class="card mut">Chưa có hồ sơ nào' + (q ? ' khớp với từ khóa.' : '. Bấm “+ Hồ sơ mới” để bắt đầu.') + '</div>';
     shown.forEach(function (h) {
-      var an = analyzeRows(h);
+      var an = summaryOf(h);
       html += '<button class="hs" data-act="open" data-id="' + h.id + '"><div class="t">' + esc(h.chuSuDung || '(chưa có tên chủ sử dụng)') + '</div>' +
         '<div class="m">Thửa ' + esc(h.thuaDat || '…') + ', tờ bản đồ ' + esc(h.toBanDo || '…') + ' · ' + an.items + ' hạng mục · ngày ' + esc(vnDate(h.ngayKiemDem)) + '</div>' +
         '<div class="r2"><span class="small mut hash">' + esc(h.ma) + ' · v' + h.version + (h.hash ? ' · ' + short(h.hash) : '') + '</span>' + badge(autoStatus(h)) + '</div>' +
@@ -3292,6 +3309,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     if (r.loai === 'nhom') {
       return '<div class="rc grp cap' + (r.cap === 1 ? 1 : 2) + open + (a.errors.length ? ' has-err' : '') + '" data-id="' + r.id + '" id="row-' + r.id + '">' +
         '<div class="rc-top"><span class="rc-no">*</span><input class="in" data-f="ten" value="' + esc(r.ten) + '"' + RO + ' placeholder="' + (r.cap === 1 ? 'Tên công trình (VD: Nhà 1 tầng xây gạch…)' : 'Tên phòng / vị trí (VD: Phòng khách)') + '">' + more + '</div>' +
+        (r.src && state.cur && state.cur.parts && state.cur.parts[r.src] ? '<div class="src-tag">Phần “' + esc(state.cur.parts[r.src].label) + '”' + (state.cur.parts[r.src].by ? ' · ' + esc(state.cur.parts[r.src].by) : '') + '</div>' : '') +
         '<ul class="rc-msg" data-msg>' + msgs + '</ul>' +
         '<div class="rc-act"><select class="in" data-f="cap" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px"><option value="1"' + (r.cap === 1 ? ' selected' : '') + '>Cấp công trình</option><option value="2"' + (r.cap !== 1 ? ' selected' : '') + '>Cấp phòng / vị trí</option></select>' + btns + '</div></div>';
     }
@@ -3338,7 +3356,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     }
     html += '<div id="rows" class="' + (h.locked ? 'locked' : '') + '">';
     var no = 0;
-    an.rows.forEach(function (a) { if (a.r.loai === 'muc') no++; html += rowCard(a, no, h.locked); });
+    an.rows.forEach(function (a) { if (a.r.loai === 'muc') no++; html += rowCard(a, no, h.locked || !!a.r.src); });   /* dòng gộp từ máy khác: chỉ xem, sửa trên máy nhóm rồi gửi lại */
     html += '</div>';
     if (!h.locked) {
       html += '<div class="add-bar"><button class="btn pri" data-act="add-item">+ Hạng mục</button>' +
@@ -3369,6 +3387,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     if (!String(h.chuSuDung || '').trim()) list = '<li class="e"><span><b>Thông tin:</b> chưa nhập tên chủ sử dụng.</span><button class="btn sm" data-act="tab" data-tab="info">Sửa</button></li>' + list;
     html += list ? '<ul class="msg-list">' + list + '</ul>' : '<div class="note ok">Không phát hiện lỗi hay cảnh báo.</div>';
     html += '</div>';
+    if (!h.locked) html += partsCard(h);
     if (!h.locked) {
       var blocked = an.errors || !h.rows.length || !String(h.chuSuDung || '').trim();
       html += '<div class="card"><h2>Chốt biên bản</h2><p class="small mut" style="margin-top:0">Khi chốt, dữ liệu bị khóa và được gắn mã kiểm tra (SHA-256). Mã này in trên từng tờ cùng mã QR; nếu ai sửa số liệu sau khi đã ký, BTSmart sẽ phát hiện được.</p>' +
@@ -3445,12 +3464,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     var an = analyzeRows(h), no = 0;
     an.rows.forEach(function (a) {
       var el = document.getElementById('row-' + a.r.id); if (!el) return;
-      if (a.r.loai === 'muc') { no++; var n = $('.rc-no', el); if (n) n.textContent = no; }
+      if (a.r.loai === 'muc') { no++; var n = $('.rc-no', el); if (n && n.textContent !== String(no)) n.textContent = no; }
       var msg = $('[data-msg]', el);
-      if (msg) msg.innerHTML = a.errors.map(function (m) { return '<li class="e">' + esc(m) + '</li>'; }).join('') + a.warns.map(function (m) { return '<li class="w">' + esc(m) + '</li>'; }).join('');
-      var res = $('[data-res]', el);
-      if (res) { var tmp = document.createElement('div'); tmp.innerHTML = resLine(a); res.replaceWith(tmp.firstChild); }
-      el.classList.toggle('has-err', a.errors.length > 0);
+      var mh = a.errors.map(function (m) { return '<li class="e">' + esc(m) + '</li>'; }).join('') + a.warns.map(function (m) { return '<li class="w">' + esc(m) + '</li>'; }).join('');
+      if (msg && msg._h !== mh) { msg.innerHTML = mh; msg._h = mh; }
+      var res = $('[data-res]', el), rh = resLine(a);
+      if (res && res._h !== rh && res.outerHTML !== rh) { var tmp = document.createElement('div'); tmp.innerHTML = rh; tmp.firstChild._h = rh; res.replaceWith(tmp.firstChild); }
+      if (el.classList.contains('has-err') !== a.errors.length > 0) el.classList.toggle('has-err', a.errors.length > 0);
     });
     var sl = $('.summary-line');
     if (sl) sl.innerHTML = '<b>' + an.items + '</b> hạng mục · <b>' + an.groups + '</b> nhóm' +
@@ -3631,6 +3651,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       if (r.loai === 'nhom') { items.push({ loai: 'nhom', cap: r.cap === 1 ? 1 : 2, ten: String(r.ten || '').trim() }); return; }
       no++;
       items.push({ loai: 'muc', stt: no, congTrinh: a.g1 || '', viTri: a.g2 || '', ten: String(r.ten || '').trim(), dvt: r.dvt, thongSo: a.spec,
+        phanKiemDem: r.src && h.parts && h.parts[r.src] ? h.parts[r.src].label + (h.parts[r.src].by ? ' – ' + h.parts[r.src].by : '') : '',
         congThucGoc: a.kind === 'count' ? '' : r.ct,
         khoiLuong: a.qty === null ? null : E.roundQty(a.qty, r.dvt, an.legacy), khoiLuongIn: a.qtyStr,
         khoiLuongChuaLamTron: a.qty === null ? null : Number(a.qty.toFixed(6)), canhBao: a.warns,
@@ -3672,6 +3693,99 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     ]);
     download(h.ma + '_v' + h.version + '_' + slug(h.chuSuDung) + '.xlsx', new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   }
+  /* ======================= NHIỀU NHÓM CÙNG KIỂM ĐẾM: gửi phần → gộp vào máy chính ======================= */
+  var PART_SCHEMA = 'btsmart-hientruong/phan-1';
+  function partsCard(h) {
+    var parts = h.parts || {}, ids = Object.keys(parts);
+    var own = h.rows.filter(function (r) { return !r.src; }).length;
+    return '<div class="card"><h2>Nhiều nhóm cùng kiểm đếm</h2>' +
+      '<p class="small mut" style="margin-top:0">Máy nhóm: nhập phần mình đo rồi bấm “Gửi phần kiểm đếm”. Máy chính (người in biên bản): bấm “Gộp phần từ máy khác” và chọn file nhận được. ' +
+      'Dòng đã gộp chỉ xem được trên máy chính: cần sửa thì nhóm sửa trên máy mình rồi gửi lại, app thay đúng phần cũ, không cộng dồn. Chỉ máy chính chốt và in.</p>' +
+      '<div class="row"><button class="btn" data-act="part-out"' + (own ? '' : ' disabled') + '>Gửi phần kiểm đếm</button>' +
+      '<label class="btn pri">Gộp phần từ máy khác<input type="file" accept=".json,application/json" data-partfile style="display:none"></label></div>' +
+      (ids.length ? '<div class="small" style="margin-top:10px"><b>Đã gộp ' + ids.length + ' phần:</b></div>' + sortedParts(h).map(function (id) {
+        var p = parts[id], n = h.rows.filter(function (r) { return r.src === id; }).length;
+        return '<div class="part-row"><span><b>' + esc(p.label) + '</b>' + (p.by ? ' · ' + esc(p.by) : '') + ' · ' + n + ' dòng · lần gửi ' + p.seq + ' · ' + esc(vnDateTime(p.at)) + '</span>' +
+          '<button class="btn sm danger" data-act="part-del" data-id="' + esc(id) + '">Bỏ</button></div>';
+      }).join('') : '') + '</div>';
+  }
+  function sortedParts(h) {
+    var parts = h.parts || {};
+    return Object.keys(parts).sort(function (a, b) { return String(parts[a].label).localeCompare(String(parts[b].label), 'vi', { numeric: true }) || parts[a].at - parts[b].at; });
+  }
+  /* Sắp lại: dòng của máy này trước, rồi từng phần theo tên phần (Tầng 1, Tầng 2, … Tầng 10) */
+  function arrangeParts(h) {
+    var own = h.rows.filter(function (r) { return !r.src; }), out = own.slice();
+    sortedParts(h).forEach(function (id) { h.rows.forEach(function (r) { if (r.src === id) out.push(r); }); });
+    h.rows = out;
+  }
+  function partDialog(h) {
+    return new Promise(function (res) {
+      var bg = document.createElement('div'); bg.className = 'modal-bg';
+      bg.innerHTML = '<div class="modal" role="dialog" aria-modal="true"><h2 style="margin-top:0">Gửi phần kiểm đếm</h2>' +
+        '<label class="f"><span>Tên phần (để máy chính xếp thứ tự), VD: Tầng 3–4</span><input class="in" data-pd="label" value="' + esc(h.partLabel || '') + '"></label>' +
+        '<label class="f"><span>Người đo</span><input class="in" data-pd="by" value="' + esc(h.partBy || '') + '"></label>' +
+        '<p class="small mut">File chứa ' + h.rows.filter(function (r) { return !r.src; }).length + ' dòng do máy này nhập (không gửi kèm các phần đã gộp từ máy khác).</p>' +
+        '<div class="row"><button class="btn" data-a="0">Hủy</button><button class="btn pri" data-a="1">Tạo file</button></div></div>';
+      document.body.appendChild(bg);
+      var li = $('[data-pd="label"]', bg); setTimeout(function () { li.focus(); }, 50);
+      bg.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-a]'); if (!b && e.target !== bg) return;
+        if (b && b.getAttribute('data-a') === '1') {
+          var label = li.value.trim(), by = $('[data-pd="by"]', bg).value.trim();
+          if (!label) { li.focus(); toast('Ghi tên phần, VD: Tầng 3–4', true); return; }
+          bg.remove(); res({ label: label, by: by }); return;
+        }
+        bg.remove(); res(null);
+      });
+    });
+  }
+  function exportPart(h) {
+    partDialog(h).then(function (d) {
+      if (!d) return;
+      if (!h.partId) h.partId = uid();
+      h.partLabel = d.label; h.partBy = d.by; h.partSeq = (h.partSeq || 0) + 1; save(h, true);
+      var rows = h.rows.filter(function (r) { return !r.src; }).map(function (r) { var c = clone(r); delete c.src; return c; });
+      var data = { schema: PART_SCHEMA, partId: h.partId, seq: h.partSeq, label: d.label, by: d.by, at: Date.now(), app: APP_VER,
+        hoSo: { ma: h.ma, chuSuDung: h.chuSuDung, diaChi: h.diaChi, thuaDat: h.thuaDat, toBanDo: h.toBanDo }, rows: rows };
+      var name = 'PHAN_' + slug(h.chuSuDung || h.ma) + '_' + slug(d.label) + '_lan' + h.partSeq + '.json';
+      shareOrSave(name, U.utf8(JSON.stringify(data)), 'application/json', rows.length + ' dòng · phần “' + d.label + '” · lần gửi ' + h.partSeq);
+    });
+  }
+  function normKey(s) { return CAT.normText(s || ''); }
+  function importPart(h, file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var d;
+      try { d = JSON.parse(String(fr.result).replace(/^\ufeff/, '')); } catch (e) { toast('File không đọc được (không phải file phần kiểm đếm)', true); return; }
+      if (!d || d.schema !== PART_SCHEMA || !Array.isArray(d.rows) || !d.partId) { toast('Đây không phải file “phần kiểm đếm” của BTSmart Hiện trường', true); return; }
+      if (h.locked) { toast('Hồ sơ đã chốt – tạo phiên bản điều chỉnh rồi mới gộp được', true); return; }
+      if (d.partId === h.partId) { toast('Đây là phần do chính máy này gửi đi', true); return; }
+      var warn = [], hs = d.hoSo || {};
+      if (hs.chuSuDung && h.chuSuDung && normKey(hs.chuSuDung) !== normKey(h.chuSuDung)) warn.push('tên chủ sử dụng khác: “' + hs.chuSuDung + '”');
+      if (hs.thuaDat && h.thuaDat && normKey(hs.thuaDat) !== normKey(h.thuaDat)) warn.push('thửa đất khác: ' + hs.thuaDat);
+      var old = (h.parts || {})[d.partId];
+      if (old && d.seq <= old.seq) warn.push('file này là lần gửi ' + d.seq + ', máy đang có lần gửi ' + old.seq + ' (mới hơn hoặc bằng)');
+      var groups = {};
+      h.rows.forEach(function (r) { if (r.loai === 'nhom' && r.src !== d.partId) groups[normKey(r.ten)] = 1; });
+      var same = d.rows.filter(function (r) { return r.loai === 'nhom' && groups[normKey(r.ten)]; }).map(function (r) { return r.ten; });
+      if (same.length) warn.push('trùng tên công trình/phòng đã có: ' + same.slice(0, 3).join(', ') + (same.length > 3 ? '…' : '') + ' – kiểm tra có đo trùng không');
+      var items = d.rows.filter(function (r) { return r.loai === 'muc'; }).length;
+      var msg = (old ? 'Thay phần “' + old.label + '” bằng bản mới' : 'Gộp phần “' + d.label + '”') + (d.by ? ' (' + d.by + ')' : '') + ': ' + items + ' hạng mục, ' + (d.rows.length - items) + ' nhóm.' +
+        (warn.length ? '\n\nLưu ý: ' + warn.join('; ') + '.' : '');
+      ask(msg, old ? 'Thay phần cũ' : 'Gộp vào hồ sơ').then(function (ok) {
+        if (!ok) return;
+        h.rows = h.rows.filter(function (r) { return r.src !== d.partId; });
+        d.rows.forEach(function (r) { var c = clone(r); c.id = uid(); c.src = d.partId; h.rows.push(c); });
+        h.parts = h.parts || {};
+        h.parts[d.partId] = { label: d.label || 'Phần không tên', by: d.by || '', seq: d.seq || 1, at: d.at || Date.now(), n: d.rows.length };
+        arrangeParts(h); save(h, true); learnNames(); render();
+        toast((old ? 'Đã thay' : 'Đã gộp') + ' phần “' + d.label + '” – ' + items + ' hạng mục');
+      });
+    };
+    fr.readAsText(file);
+  }
+
   /* ======================= EXCEL ĐỂ IN: dàn sẵn từng tờ A4 giống biên bản ======================= */
   /* Cột A–F: STT | Danh mục (B:C) | ĐVT | Thông số | Số lượng. 1 đơn vị độ rộng ≈ 6 pt (Times New Roman 12), tổng 88 đơn vị × 6 pt × 98% ≈ 517 pt,
      vừa khổ in 548 pt (lề trái 1 cm, phải 0,64 cm) và còn dư ~5% phòng máy dàn chữ rộng hơn – cột cuối không bị đẩy sang trang khác */
@@ -3995,8 +4109,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
   function showSugg(card, val) {
     var box = card && $('[data-sugg]', card); if (!box) return;
     var us = $('[data-f="dvt"]', card), html = String(val || '').trim().length >= 2 ? suggHtml(val, us ? us.value : '') : '';
-    box.innerHTML = html; box.classList.toggle('on', !!html);
+    if (box._h !== html) { box.innerHTML = html; box._h = html; box.scrollTop = 0; }
+    var top = $('.rc-top', card);
+    if (top) box.style.top = (top.offsetTop + top.offsetHeight + 4) + 'px';      /* hộp gợi ý nổi đè lên, không đẩy các dòng bên dưới */
+    box.classList.toggle('on', !!html);
   }
+  /* Gõ liên tục thì chỉ tìm/cập nhật khi tay dừng một chút – điện thoại không bị khựng */
+  var typeTimers = {};
+  function later2(key, ms, fn) { clearTimeout(typeTimers[key]); typeTimers[key] = setTimeout(fn, ms); }
   document.addEventListener('keydown', function (e) {
     var t = e.target; if (!t.matches || !t.matches('.nm')) return;
     var box = $('[data-sugg]', t.closest('.rc')); if (!box || !box.classList.contains('on')) return;
@@ -4182,6 +4302,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       case 'newver': ask('Tạo phiên bản ' + (h.version + 1) + ' để điều chỉnh?\nPhiên bản ' + h.version + ' (mã ' + short(h.hash) + ') được lưu lại; bản mới phải in và ký lại.', 'Tạo phiên bản mới').then(function (ok) { if (ok) newVersion(h); }); break;
       case 'xlsx': exportXLSX(h); break;
       case 'xlsx-in': exportFormXLSX(h); break;
+      case 'part-out': if (h && !h.locked) exportPart(h); break;
+      case 'part-del': {
+        if (!h || h.locked) return;
+        var pid = b.getAttribute('data-id'), pp = (h.parts || {})[pid]; if (!pp) return;
+        ask('Bỏ phần “' + pp.label + '” khỏi hồ sơ? Các dòng của phần này sẽ bị xóa khỏi máy chính (máy nhóm vẫn còn).', 'Bỏ phần', true).then(function (ok) {
+          if (!ok) return;
+          h.rows = h.rows.filter(function (r) { return r.src !== pid; }); delete h.parts[pid];
+          save(h, true); learnNames(); render(); toast('Đã bỏ phần “' + pp.label + '”');
+        });
+        break;
+      }
       case 'json': exportJSON(h); break;
       case 'del-photo':
         ask('Xóa ảnh này?', 'Xóa', true).then(function (ok) { if (ok) Store.del('anh', b.getAttribute('data-id')).then(function () { loadThumbs(h); }); });
@@ -4272,13 +4403,21 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
 
   document.addEventListener('input', function (e) {
     var t = e.target;
-    if (t.matches('[data-search]')) { state.q = t.value; var pos = t.selectionStart; render(); var s = $('[data-search]'); s.focus(); try { s.setSelectionRange(pos, pos); } catch (er) { } return; }
+    if (t.matches('[data-search]')) {
+      state.q = t.value;
+      later2('list', 150, function () { var box = $('#hs-list'); if (box) { var s = shownList(); box.innerHTML = listHtml(s.list, s.q); } });
+      return;
+    }
     var h = state.cur;
     if (t.matches('[data-f]') && h && !h.locked) {
       var id = t.closest('.rc').getAttribute('data-id'), i = findRow(h, id); if (i < 0) return;
       var f = t.getAttribute('data-f'); if (f === 'cap' || f === 'dvt') return;
-      h.rows[i][f] = t.value; save(h); refreshRowState(h);
-      if (f === 'ten' && h.rows[i].loai === 'muc') showSugg(t.closest('.rc'), t.value);
+      h.rows[i][f] = t.value; save(h);
+      if (f === 'ten') {
+        var cardT = t.closest('.rc');
+        if (h.rows[i].loai === 'muc') later2('sugg', 110, function () { if (document.body.contains(cardT)) showSugg(cardT, t.value); });
+        later2('state', 400, function () { refreshRowState(h); });
+      } else later2('state', 60, function () { refreshRowState(h); });
       return;
     }
     if (t.matches('[data-hf]') && h) {
@@ -4320,6 +4459,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     if (t.matches('[data-tt]') && h) { var v = t.getAttribute('data-tt'); h.trangThai = v === 'binh-thuong' ? 'cho-ky' : v; save(h); render(); return; }
     if (t.matches('[data-photo]') && h) { if (t.files && t.files.length) addPhotos(h, t.files); t.value = ''; return; }
     if (t.matches('[data-restore]')) { if (t.files && t.files[0]) restore(t.files[0]); t.value = ''; return; }
+    if (t.matches('[data-partfile]') && h) { var pf0 = t.files && t.files[0]; t.value = ''; if (pf0) importPart(h, pf0); return; }
     if (t.matches('[data-dgfile]')) {
       var file = t.files && t.files[0]; t.value = '';
       if (!file) return;

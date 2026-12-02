@@ -1,4 +1,4 @@
-BTSmart Hiện trường – bản thử 0.4.2
+BTSmart Hiện trường – bản thử 0.5
 
 ĐƯA LÊN GITHUB PAGES
 1. Giải nén file zip, được thư mục có 7 file (index.html, sw.js, manifest.webmanifest, 2 biểu tượng, don-gia.xlsx, file này).
@@ -34,6 +34,17 @@ NHẬP KHỐI LƯỢNG (bàn phím số)
   (bên, mặt, cửa, trụ, tầng, 1/2) bấm ở hàng phím của app ngay dưới ô. VD: 2,5 [x] 3 [x] 2 [bên].
 - Đã có sẵn khối lượng: bấm [=] rồi gõ số (VD =12,5).
 - Cần gõ chữ khác (VD "x 3 tấm"): bấm [ABC] để chuyển sang bàn phím chữ, bấm [123] để quay lại.
+
+NHIỀU NHÓM CÙNG KIỂM ĐẾM MỘT HỘ (VD nhà 5 tầng)
+- Chia việc theo tầng/công trình để không đo trùng. Mỗi máy tạo hồ sơ cùng tên chủ hộ, nhập phần mình.
+- Máy nhóm: tab "Chốt & in" → "Gửi phần kiểm đếm", ghi tên phần (VD "Tầng 3–4") và người đo → gửi file .json
+  sang máy chính (Zalo Cloud của tôi, Bluetooth, cáp…).
+- Máy chính (người in biên bản): tab "Chốt & in" → "Gộp phần từ máy khác" → chọn file.
+  Các phần xếp sau phần của máy chính, theo tên phần (Tầng 1, Tầng 2, … Tầng 10).
+- App báo nếu tên chủ hộ/thửa khác, file cũ hơn bản đang có, hoặc trùng tên công trình/phòng.
+- Dòng đã gộp chỉ xem được trên máy chính. Cần sửa: nhóm sửa trên máy mình rồi gửi lại – app thay đúng phần cũ,
+  không cộng dồn. Bấm "Bỏ" để gỡ một phần đã gộp.
+- Chỉ máy chính chốt, in và lấy chữ ký. Máy nhóm không chốt.
 
 EXCEL ĐỂ IN (gửi về máy tính)
 - Tab "Chốt & in": sau khi chốt, bấm "Excel để in (gửi máy tính)". Chưa chốt thì nút là "Excel bản nháp".
