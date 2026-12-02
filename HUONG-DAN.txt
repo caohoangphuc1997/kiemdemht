@@ -1,4 +1,4 @@
-BTSmart Hiện trường – bản thử 0.3
+BTSmart Hiện trường – bản thử 0.4
 
 ĐƯA LÊN GITHUB PAGES
 1. Giải nén file zip, được thư mục có 7 file (index.html, sw.js, manifest.webmanifest, 2 biểu tượng, don-gia.xlsx, file này).
@@ -28,6 +28,23 @@ GÕ TÌM ĐƠN GIÁ
   ĐVT tự điền. Tên vẫn sửa được nếu muốn ghi ngắn hơn trên biên bản; liên kết đơn giá không đổi.
 - Mục có điều kiện áp dụng (VD nhà cao tầng) hiện dòng "Điều kiện áp dụng" ngay dưới tên để kiểm tra tại chỗ.
 - Chữ viết tắt riêng của tổ: Cài đặt → "Chữ viết tắt khi tìm", mỗi dòng "VIẾT TẮT = cụm từ đầy đủ".
+
+NHẬP KHỐI LƯỢNG (bàn phím số)
+- Bấm vào ô thông số kích thước, điện thoại mở bàn phím số. Dấu x, +, −, ( ), dấu phẩy và chữ chỉ số lần
+  (bên, mặt, cửa, trụ, tầng, 1/2) bấm ở hàng phím của app ngay dưới ô. VD: 2,5 [x] 3 [x] 2 [bên].
+- Đã có sẵn khối lượng: bấm [=] rồi gõ số (VD =12,5).
+- Cần gõ chữ khác (VD "x 3 tấm"): bấm [ABC] để chuyển sang bàn phím chữ, bấm [123] để quay lại.
+
+EXCEL ĐỂ IN (gửi về máy tính)
+- Tab "Chốt & in": sau khi chốt, bấm "Excel để in (gửi máy tính)". Chưa chốt thì nút là "Excel bản nháp".
+- File dàn sẵn từng tờ A4 giống biên bản: tiêu đề, bảng, ô chữ ký các bên ở mỗi tờ, mã biên bản, mã kiểm tra và mã QR.
+  Mở bằng Excel (hoặc WPS) là in được, không cần chỉnh lề. Bản nháp có dòng "BẢN NHÁP – CHƯA CHỐT" ở đầu mỗi trang.
+- Bản đã chốt được khóa trang tính để tránh sửa nhầm. Nếu thấy sai số liệu thì sửa trên điện thoại bằng
+  "Tạo phiên bản điều chỉnh" rồi xuất lại – không sửa trong Excel, vì bản in phải khớp mã kiểm tra.
+- Điện thoại cho gửi file trực tiếp (thường là iPhone) sẽ hiện nút "Gửi file…" để chọn Zalo, Mail…;
+  điện thoại không cho thì file được lưu vào thư mục Tải xuống, từ đó gửi đi như file bình thường.
+- Số tờ trong file Excel có thể khác bản in trong app vì Excel dàn chữ khác trình duyệt; mỗi file tự đánh số tờ đúng.
+- "Excel dữ liệu" là bảng số liệu để tổng hợp hoặc nhập BTSmart 4.0, không dùng để in.
 
 LƯU Ý DỮ LIỆU
 - Hồ sơ và ảnh chỉ nằm trên điện thoại đang dùng, không gửi lên GitHub hay máy chủ nào.
