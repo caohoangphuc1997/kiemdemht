@@ -1,0 +1,41 @@
+BTSmart Hiện trường – bản thử 0.3
+
+ĐƯA LÊN GITHUB PAGES
+1. Giải nén file zip, được thư mục có 7 file (index.html, sw.js, manifest.webmanifest, 2 biểu tượng, don-gia.xlsx, file này).
+2. Tạo một repository mới trên GitHub (hoặc một thư mục mới trong repository đang chạy app tra cứu đơn giá).
+3. Tải toàn bộ các file lên, giữ nguyên tên. Bật GitHub Pages như đã làm với app tra cứu đơn giá.
+4. Mở đường link trên điện thoại khi có mạng một lần để ứng dụng tự lưu vào máy và tự nạp bảng đơn giá.
+5. Chọn "Thêm vào Màn hình chính" (iPhone: nút Chia sẻ; Android: menu ba chấm). Từ đó mở được cả khi không có sóng.
+
+BẢNG ĐƠN GIÁ (tìm nhanh khi gõ tên hạng mục)
+- File don-gia.xlsx trong thư mục chính là file BTSmart_don_gia.xlsx của app tra cứu (QĐ 16/2026 tài sản, QĐ 27/2026 cây cối),
+  chỉ đổi tên. Tải lên cùng chỗ với index.html là xong; mỗi lần mở app lúc có mạng, điện thoại tự kiểm tra và nạp bản mới.
+- KHI CÓ ĐƠN GIÁ MỚI: sửa file Excel như hướng dẫn trong sheet "Hướng dẫn" của file, rồi
+    + app tra cứu: tạo data.json bằng capnhat.html và tải lên như cũ;
+    + app hiện trường: tải chính file Excel đó lên repository của app hiện trường, đặt tên don-gia.xlsx, ghi đè file cũ.
+  Đơn giá thay đổi nhưng các hạng mục đã gắn giá vẫn giữ liên kết (mã hạng mục tính theo tên, không theo số dòng).
+- Nạp tay: Cài đặt → "Nạp từ file Excel/CSV" và chọn file (dùng khi chưa có mạng hoặc thử file khác).
+- App tự nhận các cột Loại, Phân mục, Tên hạng mục, ĐVT, Đơn giá, Điều kiện áp dụng, Nguồn; các cột giá gỗ, giá quả/vỏ được giữ để xem.
+  Sheet "Hướng dẫn" và "Thông tin" không phải bảng giá nên được bỏ qua; tên văn bản ở sheet "Thông tin" hiện trong Cài đặt.
+- File của nơi khác không có cột Loại/Phân mục: dòng không có đơn giá (VD: "I. NHÀ Ở", "Bưởi") được coi là tên nhóm.
+- Bảng đơn giá là thông tin công khai nên để trên GitHub được. Tuyệt đối không đưa dữ liệu hộ dân lên GitHub.
+
+GÕ TÌM ĐƠN GIÁ
+- Gõ như ghi tay: "kx gạch silicat", "DT lát nền 50x50", "bưởi 4cm", "keo năm 2", "tre 6cm", "cửa cuốn".
+- Chữ "DT" ở đầu ưu tiên mục tính theo m², "KX" ưu tiên mục tính theo m³; nếu đã chọn ĐVT cho dòng thì ưu tiên đúng ĐVT đó.
+- Có số đo đường kính/chiều cao thì app chọn đúng khoảng (bưởi 4cm → "> 3 cm đến 5 cm").
+- Chọn một gợi ý: tên mục được ghép đủ nghĩa (VD "Cút thép các loại – Ø 15", "Bưởi, Phật thủ – Cây có đường kính gốc > 3 cm đến 5 cm"),
+  ĐVT tự điền. Tên vẫn sửa được nếu muốn ghi ngắn hơn trên biên bản; liên kết đơn giá không đổi.
+- Mục có điều kiện áp dụng (VD nhà cao tầng) hiện dòng "Điều kiện áp dụng" ngay dưới tên để kiểm tra tại chỗ.
+- Chữ viết tắt riêng của tổ: Cài đặt → "Chữ viết tắt khi tìm", mỗi dòng "VIẾT TẮT = cụm từ đầy đủ".
+
+LƯU Ý DỮ LIỆU
+- Hồ sơ và ảnh chỉ nằm trên điện thoại đang dùng, không gửi lên GitHub hay máy chủ nào.
+- Cuối mỗi buổi: Cài đặt → "Sao lưu toàn bộ (.json)", chép file về máy tính cơ quan bằng cáp.
+- Không gửi file sao lưu, file Excel/JSON qua Zalo hay mạng xã hội vì có thông tin cá nhân của hộ dân.
+- Khi sửa phần mềm và tải bản mới lên GitHub, mở app một lần lúc có mạng để nhận bản mới.
+- Biên bản đã chốt bằng bản 0.2 vẫn kiểm tra toàn vẹn đúng như cũ.
+
+XEM THỬ NHANH TRÊN MÁY TÍNH
+- Mở trực tiếp index.html bằng Chrome hoặc Edge. Hồ sơ mẫu có sẵn để xem cách nhập, cảnh báo và bản in.
+  (Mở trực tiếp file thì app không tự đọc được don-gia.xlsx: vào Cài đặt → "Nạp từ file Excel/CSV".)

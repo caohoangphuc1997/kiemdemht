@@ -1,0 +1,24 @@
+{
+  "name": "BTSmart Hiện trường",
+  "short_name": "BTSmart HT",
+  "description": "Thống kê, kiểm đếm tài sản tại hiện trường",
+  "lang": "vi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F5F2",
+  "theme_color": "#0F6E56",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
