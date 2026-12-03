@@ -174,6 +174,8 @@ textarea.in{min-height:70px;resize:vertical}
 }
 /* gợi ý tìm đơn giá */
 .sugg{display:none;position:absolute;left:10px;right:10px;z-index:30;max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:1px solid var(--line-s);border-radius:10px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.sg-free{background:#F4F8F2}
+.sg-free .sg-n{color:var(--pri-d)}
 .src-tag{font-size:12px;color:var(--pri-d);background:var(--pri-l);border-radius:6px;padding:2px 8px;margin-top:6px;display:inline-block}
 .part-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .sugg.on{display:block}
@@ -2899,7 +2901,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
 (function () {
   'use strict';
   var E = BTSExpr, U = BTSUtil;
-  var APP_VER = '0.6';
+  var APP_VER = '0.6.1';
   var SCHEMA = 'btsmart-hientruong/0.3', SCHEMA_V1 = 'btsmart-hientruong/0.1';
   var CAT = BTSCatalog;
 
@@ -3033,7 +3035,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     hienKhoiLuong: true,
     sttKieu: 'dau',
     ghiChuCuoi: 'Bảng này xác nhận khối lượng, quy cách tài sản tại thời điểm kiểm đếm; giá trị bồi thường được xác định theo phương án được cấp có thẩm quyền phê duyệt.',
-    dgUrl: 'don-gia.xlsx', dgAuto: true, dgHienGia: true, dgVietTat: BTSCatalog.DEFAULT_ABBR, dgMap: {}
+    dgUrl: 'don-gia.xlsx', dgAuto: true, dgHienGia: true, dgGoiY: true, dgVietTat: BTSCatalog.DEFAULT_ABBR, dgMap: {}
   };
   var KY_PARTIES = [
     ['chuHo', 'Chủ hộ (ký từng tờ)'], ['toDanPho', 'ĐD. Tổ dân phố'],
@@ -3404,7 +3406,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     html += '<div class="card"><h2>Kiểm tra trước khi chốt</h2><div class="summary-line">' + an.items + ' hạng mục · ' + an.groups + ' nhóm · ' +
       (an.errors ? '<span class="badge b-red">' + an.errors + ' lỗi</span>' : '<span class="badge b-green">0 lỗi</span>') + ' ' +
       (an.warns ? '<span class="badge b-amber">' + an.warns + ' cảnh báo</span>' : '<span class="badge b-green">0 cảnh báo</span>') + '</div>';
-    html += '<div class="small mut" style="margin:-4px 0 10px">Đã gắn đơn giá: ' + an.linked + '/' + an.items + ' hạng mục</div>';
+    html += '<div class="small mut" style="margin:-4px 0 10px">Đã gắn đơn giá: ' + an.linked + '/' + an.items + ' hạng mục · hạng mục không có trong bảng giá cứ gõ tên tự do, vẫn chốt và in bình thường</div>';
     var list = '';
     var no = 0;
     an.rows.forEach(function (a) {
@@ -4121,28 +4123,37 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
   }
   function suggHtml(q, unit) {
     var out = '', res = state.cindex ? CAT.search(state.cindex, q, 7, { unit: unit || '' }) : [];
+    if (res.length) out += '<div class="sg-h">Đơn giá gợi ý – chọn để gắn giá, hoặc cứ gõ tiếp tên tự do</div>';
     res.forEach(function (it, k) {
       var fn = fullName(it);
       var meta = [fn.path, state.project.dgHienGia ? priceOf(it.gia, it.giaText, it.dvt) : (it.dvt ? 'ĐVT ' + it.dvt : '')].filter(Boolean).join(' · ');
-      out += '<button type="button" class="sg' + (k === 0 ? ' hi' : '') + '" data-act="pick" data-cid="' + esc(it.id) + '"><span class="sg-n">' + esc(fn.ten) + '</span>' +
+      out += '<button type="button" class="sg" data-act="pick" data-cid="' + esc(it.id) + '"><span class="sg-n">' + esc(fn.ten) + '</span>' +
         (meta ? '<span class="sg-m">' + esc(meta) + '</span>' : '') + '</button>';
     });
     var qn = CAT.normText(q);
     var used = (state.names || []).filter(function (n) { var nn = CAT.normText(n); return qn && nn !== qn && nn.indexOf(qn) >= 0; }).slice(0, 3);
     if (used.length) out += '<div class="sg-h">Tên đã dùng</div>' + used.map(function (n, k) {
-      return '<button type="button" class="sg' + (!res.length && k === 0 ? ' hi' : '') + '" data-act="pick-name" data-name="' + esc(n) + '"><span class="sg-n">' + esc(n) + '</span></button>';
+      return '<button type="button" class="sg" data-act="pick-name" data-name="' + esc(n) + '"><span class="sg-n">' + esc(n) + '</span></button>';
     }).join('');
     if (!out) return '';
     if (!state.cindex) out = '<div class="sg-h">Chưa nạp bảng đơn giá – vào Cài đặt để nạp</div>' + out;
-    return out;
+    return '<button type="button" class="sg sg-free" data-act="free"><span class="sg-n">✓ Giữ tên đã gõ</span><span class="sg-m">Không có trong bảng giá – không gắn đơn giá</span></button>' + out;
   }
   function showSugg(card, val) {
     var box = card && $('[data-sugg]', card); if (!box) return;
-    var us = $('[data-f="dvt"]', card), html = String(val || '').trim().length >= 2 ? suggHtml(val, us ? us.value : '') : '';
+    var us = $('[data-f="dvt"]', card), html = state.project.dgGoiY !== false && String(val || '').trim().length >= 2 ? suggHtml(val, us ? us.value : '') : '';
     if (box._h !== html) { box.innerHTML = html; box._h = html; box.scrollTop = 0; }
     var top = $('.rc-top', card);
     if (top) box.style.top = (top.offsetTop + top.offsetHeight + 4) + 'px';      /* hộp gợi ý nổi đè lên, không đẩy các dòng bên dưới */
     box.classList.toggle('on', !!html);
+  }
+  /* Giữ tên gõ tự do: đóng gợi ý, chuyển sang ô kế tiếp (ĐVT nếu chưa chọn, rồi đến ô số liệu) */
+  function keepFree(card) {
+    if (!card) return;
+    clearTimeout(typeTimers.sugg);
+    var box = $('[data-sugg]', card); if (box) { box.classList.remove('on'); box.innerHTML = ''; box._h = ''; }
+    var dv = $('[data-f="dvt"]', card), nx = dv && !dv.value ? dv : ($('.expr', card) || $('[data-f="sl"]', card));
+    if (nx) nx.focus();
   }
   /* Gõ liên tục thì chỉ tìm/cập nhật khi tay dừng một chút – điện thoại không bị khựng */
   var typeTimers = {};
@@ -4155,7 +4166,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       e.preventDefault(); if (!opts.length) return;
       var nx = e.key === 'ArrowDown' ? Math.min(opts.length - 1, cur + 1) : Math.max(0, cur - 1);
       opts.forEach(function (o, k) { o.classList.toggle('hi', k === nx); });
-    } else if (e.key === 'Enter') { if (cur >= 0) { e.preventDefault(); opts[cur].click(); } }
+    } else if (e.key === 'Enter') { e.preventDefault(); if (cur >= 0) opts[cur].click(); else keepFree(t.closest('.rc')); }
     else if (e.key === 'Escape') { box.classList.remove('on'); box.innerHTML = ''; }
   });
 
@@ -4259,6 +4270,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       '<button class="btn" data-act="dg-url">Cập nhật từ đường link</button></div>' +
       '<label class="f" style="margin-top:10px"><span>Nguồn bảng đơn giá: dán link app tra cứu (VD https://ten.github.io/tracuu/) để dùng chung data.json – đổi giá chỉ tải lên một lần. Hoặc ghi tên file đặt cùng thư mục app (don-gia.xlsx)</span><input class="in" data-pf="dgUrl" value="' + esc(p.dgUrl) + '" placeholder="don-gia.xlsx"></label>' +
       '<label class="chk"><input type="checkbox" data-pf="dgAuto"' + (p.dgAuto ? ' checked' : '') + '> Tự kiểm tra bản mới khi mở app (lúc có mạng)</label>' +
+      '<label class="chk"><input type="checkbox" data-pf="dgGoiY"' + (p.dgGoiY !== false ? ' checked' : '') + '> Gợi ý đơn giá khi gõ tên hạng mục (tắt nếu tổ chỉ muốn gõ tự do)</label>' +
       '<label class="chk"><input type="checkbox" data-pf="dgHienGia"' + (p.dgHienGia ? ' checked' : '') + '> Hiện đơn giá trong kết quả tìm (nên tắt khi đưa máy cho hộ dân xem)</label>' +
       '<label class="f" style="margin-top:10px"><span>Chữ viết tắt khi tìm – mỗi dòng “VIẾT TẮT = cụm từ đầy đủ”, sửa theo thói quen ghi chép của tổ</span><textarea class="in" data-pf="dgVietTat" rows="6">' + esc(p.dgVietTat) + '</textarea></label>' +
       (c ? '<button class="btn danger sm" data-act="dg-clear">Xóa bảng đơn giá trên máy</button>' : '') + '</div>';
@@ -4356,6 +4368,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       case 'del-photo':
         ask('Xóa ảnh này?', 'Xóa', true).then(function (ok) { if (ok) Store.del('anh', b.getAttribute('data-id')).then(function () { loadThumbs(h); }); });
         break;
+      case 'free': keepFree(b.closest('.rc')); break;
       case 'pick': case 'pick-name': {
         if (!h || h.locked || !card) return;
         var pi = findRow(h, rid); if (pi < 0) return;
