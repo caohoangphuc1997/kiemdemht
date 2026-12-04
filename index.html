@@ -146,6 +146,7 @@ textarea.in{min-height:70px;resize:vertical}
 .sh-table tr.g2 td.nm{font-style:italic}
 .sh-table tr.end td{text-align:center;font-style:italic;padding:1.2mm}
 .sh-foot{margin-top:2mm;font-size:12pt;line-height:1.25}
+.sheet.nosign .sh-foot{display:none}
 .ft1{display:flex;justify-content:space-between}
 .ft1>div{width:48%;text-align:center}
 .ft-sign{height:15mm}
@@ -2901,7 +2902,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
 (function () {
   'use strict';
   var E = BTSExpr, U = BTSUtil;
-  var APP_VER = '0.6.1';
+  var APP_VER = '0.6.2';
   var SCHEMA = 'btsmart-hientruong/0.3', SCHEMA_V1 = 'btsmart-hientruong/0.1';
   var CAT = BTSCatalog;
 
@@ -3038,7 +3039,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     dgUrl: 'don-gia.xlsx', dgAuto: true, dgHienGia: true, dgGoiY: true, dgVietTat: BTSCatalog.DEFAULT_ABBR, dgMap: {}
   };
   var KY_PARTIES = [
-    ['chuHo', 'Chủ hộ (ký từng tờ)'], ['toDanPho', 'ĐD. Tổ dân phố'],
+    ['chuHo', 'Chủ hộ'], ['toDanPho', 'ĐD. Tổ dân phố'],
     ['canBo1', 'Cán bộ chi nhánh'], ['lanhDao1', 'Lãnh đạo chi nhánh (ký, đóng dấu)'],
     ['canBo2', 'Cán bộ đơn vị phối hợp'], ['lanhDao2', 'Lãnh đạo đơn vị phối hợp (ký, đóng dấu)']
   ];
@@ -3570,7 +3571,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       } else {
         no++;
         var showQty = p.hienKhoiLuong || a.kind === 'count';
-        rows.push({ html: '<td class="c">' + (dash ? '-' : no) + '</td><td>' + esc(String(r.ten || '').trim()) + '</td><td class="c">' + esc(r.dvt) + '</td><td>' + esc(a.spec) +
+        rows.push({ item: true, html: '<td class="c">' + (dash ? '-' : no) + '</td><td>' + esc(String(r.ten || '').trim()) + '</td><td class="c">' + esc(r.dvt) + '</td><td>' + esc(a.spec) +
           '</td><td class="r">' + (showQty ? esc(a.qtyStr) : '') + '</td>' });
       }
     });
@@ -3578,44 +3579,65 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     return rows;
   }
 
-  /* Dàn trang: thêm từng dòng, tràn thì sang tờ mới. Sau đó kiểm tra lại: không được có dòng nào bị che mất. */
+  /* Dàn trang: các tờ đầu chỉ có bảng nên chứa được nhiều dòng; PHẦN KÝ XÁC NHẬN CHỈ IN Ở TỜ CUỐI (giống Excel để in).
+     Tờ ký luôn có ít nhất 3 hạng mục (hoặc tất cả nếu ít hơn) để tờ ký không tách rời nội dung.
+     Sau đó kiểm tra lại: không được có dòng nào bị che mất. */
   function buildSheets(h, draft, slack) {
     slack = slack || 4;
-    var root = $('#print-root'); root.innerHTML = '';
-    var p = proj(h), an = analyzeRows(h), rows = printRows(h, an, p), sheets = [];
-    var cur = null, g1 = null, g2 = null;
-    function newSheet() {
-      var el = sheetShell(h, p, draft); root.appendChild(el);
-      $('.sh-meta', el).innerHTML = '<div style="width:17mm;height:17mm;flex:none"></div><div>…<br>' + esc(p.ghiChuCuoi) + '</div>';
-      cur = { el: el, tb: $('tbody', el), tw: $('.sh-tw', el), tbl: $('table', el), n: 0 }; sheets.push(cur);
-    }
-    function addTr(r) { var tr = document.createElement('tr'); if (r.cls) tr.className = r.cls; tr.innerHTML = r.html; cur.tb.appendChild(tr); return tr; }
+    var root = $('#print-root');
+    var p = proj(h), an = analyzeRows(h), rows = printRows(h, an, p);
+    var kyNeed = Math.min(3, rows.filter(function (r) { return r.item; }).length);
     function hgt(x) { return x.getBoundingClientRect().height; }
-    function overflow() { return hgt(cur.tbl) > hgt(cur.tw) - slack; }
-    newSheet();
-    rows.forEach(function (r) {
-      var tr = addTr(r);
-      if (overflow() && cur.n > 0) {
-        cur.tb.removeChild(tr);
-        newSheet();
-        if (!r.cls || r.cls === 'end') {
-          var cont = g2 || g1;
-          if (cont) addTr({ html: '<td class="c">*</td><td colspan="3" class="nm">' + esc(cont) + ' (tiếp)</td><td></td>', cls: 'g' + (g2 ? ' g2' : '') }), cur.n++;
-        }
-        addTr(r);
+    function isGroup(r) { return !!r && /^g/.test(r.cls || ''); }
+    function layout(force) {                                     /* force: chỉ số dòng bắt buộc sang tờ mới (tờ ký) */
+      root.innerHTML = '';
+      var sheets = [], cur = null, g1 = null, g2 = null;
+      function newSheet() {
+        var el = sheetShell(h, p, draft); el.classList.add('nosign'); root.appendChild(el);
+        $('.sh-meta', el).innerHTML = '<div style="width:17mm;height:17mm;flex:none"></div><div>…<br>…<br>' + esc(p.ghiChuCuoi) + '</div>';
+        cur = { el: el, tb: $('tbody', el), tw: $('.sh-tw', el), tbl: $('table', el), n: 0, items: 0 }; sheets.push(cur);
       }
-      cur.n++;
-      if (r.g === 1) { g1 = r.name; g2 = null; } else if (r.g === 2) g2 = r.name;
-    });
-    var N = sheets.length;
+      function addTr(r) { var tr = document.createElement('tr'); if (r.cls) tr.className = r.cls; tr.innerHTML = r.html; cur.tb.appendChild(tr); return tr; }
+      function overflow() { return hgt(cur.tbl) > hgt(cur.tw) - slack; }
+      function turnPage(r) {
+        newSheet();
+        if (!isGroup(r)) {
+          var cont = g2 || g1;
+          if (cont) { addTr({ html: '<td class="c">*</td><td colspan="3" class="nm">' + esc(cont) + ' (tiếp)</td><td></td>', cls: 'g' + (g2 ? ' g2' : '') }); cur.n++; }
+        }
+      }
+      newSheet();
+      rows.forEach(function (r, idx) {
+        if (idx === force && cur.n > 0) turnPage(r);
+        var tr = addTr(r);
+        if (overflow() && cur.n > 0) { cur.tb.removeChild(tr); turnPage(r); addTr(r); }
+        cur.n++; if (r.item) cur.items++;
+        if (r.g === 1) { g1 = r.name; g2 = null; } else if (r.g === 2) g2 = r.name;
+      });
+      cur.el.classList.remove('nosign');                         /* hiện phần ký ở tờ cuối */
+      return { sheets: sheets, fits: !overflow(), items: cur.items };
+    }
+    var L = layout(-1);
+    if (!L.fits || (L.sheets.length > 1 && L.items < kyNeed)) {
+      /* tờ cuối không đủ chỗ cho phần ký, hoặc tờ ký có quá ít hạng mục: tờ ký bắt đầu từ hạng mục thứ 3 tính từ cuối */
+      for (var need = Math.max(kyNeed, 1); need >= 1; need--) {
+        var f = rows.length - 1, cnt = 0;
+        for (; f > 0; f--) if (rows[f].item && ++cnt >= need) break;
+        while (f > 0 && isGroup(rows[f - 1])) f--;              /* tên công trình, phòng đi cùng hạng mục của nó */
+        L = layout(f);
+        if (L.fits) break;
+      }
+    }
+    var sheets = L.sheets, N = sheets.length;
     sheets.forEach(function (s, i) {
       $('[data-n]', s.el).textContent = N; $('[data-i]', s.el).textContent = i + 1;
       var meta = $('.sh-meta', s.el), info;
+      var tag = 'Tờ ' + (i + 1) + '/' + N + (i < N - 1 ? ' (ký xác nhận ở tờ ' + N + ')' : '');
       if (draft || !h.locked) {
-        info = '<div><div class="draft">BẢN NHÁP – CHƯA CHỐT, KHÔNG DÙNG ĐỂ KÝ XÁC NHẬN</div>Mã biên bản: ' + esc(h.ma) + ' · Phiên bản ' + h.version + ' · Tờ ' + (i + 1) + '/' + N + '<br>' + esc(p.ghiChuCuoi) + '</div>';
+        info = '<div><div class="draft">BẢN NHÁP – CHƯA CHỐT, KHÔNG DÙNG ĐỂ KÝ XÁC NHẬN</div>Mã biên bản: ' + esc(h.ma) + ' · Phiên bản ' + h.version + ' · ' + tag + '<br>' + esc(p.ghiChuCuoi) + '</div>';
       } else {
         var payload = 'BTSHT1|' + h.ma + '|v' + h.version + '|' + (i + 1) + '/' + N + '|' + h.hash.slice(0, 16);
-        info = qrSvg(payload) + '<div>Mã biên bản: <b>' + esc(h.ma) + '</b> · Phiên bản ' + h.version + ' · Tờ ' + (i + 1) + '/' + N +
+        info = qrSvg(payload) + '<div>Mã biên bản: <b>' + esc(h.ma) + '</b> · Phiên bản ' + h.version + ' · ' + tag +
           ' · Mã kiểm tra: <b>' + short(h.hash) + '</b> · Chốt lúc ' + esc(vnDateTime(h.lockedAt)) + '<br>' + esc(p.ghiChuCuoi) + '</div>';
       }
       meta.innerHTML = info;
@@ -3918,6 +3940,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       }
       if (best === null) best = L[1] - 1;
       cuts[cuts.length - 1] = [L[0], best]; cuts.push([best, L[1]]);
+    } else if (cuts.length > 1) {
+      /* tờ ký có quá ít hạng mục (VD chỉ còn dòng “Hết danh mục”): kéo vài dòng cuối tờ trước sang, để tờ ký có ít nhất 3 hạng mục */
+      var kyNeed = Math.min(3, rows.filter(function (x) { return x.k === 'm'; }).length);
+      var itemsIn = function (a, b) { var c = 0; for (var q = a; q < b; q++) if (rows[q].k === 'm') c++; return c; };
+      var prevCut = cuts[cuts.length - 2], kyStart = L[0];
+      while (kyStart > prevCut[0] + 1 && itemsIn(kyStart, L[1]) < kyNeed) kyStart--;
+      while (kyStart > prevCut[0] + 1 && rows[kyStart - 1].k === 'g') kyStart--;
+      if (kyStart < L[0] && hgt(kyStart, L[1]) <= budgetLast) { cuts[cuts.length - 2] = [prevCut[0], kyStart]; cuts[cuts.length - 1] = [kyStart, L[1]]; }
     }
     var pages = cuts.map(function (c) { return { cont: contOf(c[0]), rows: rows.slice(c[0], c[1]) }; });
     var N = pages.length;

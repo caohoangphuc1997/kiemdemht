@@ -1,4 +1,4 @@
-BTSmart Hiện trường – bản thử 0.6
+BTSmart Hiện trường – bản thử 0.6.2
 
 ĐƯA LÊN GITHUB PAGES
 1. Giải nén file zip, được thư mục có 7 file (index.html, sw.js, manifest.webmanifest, 2 biểu tượng, don-gia.xlsx, file này).
@@ -52,6 +52,12 @@ NHIỀU NHÓM CÙNG KIỂM ĐẾM MỘT HỘ (VD nhà 5 tầng)
 - Dòng đã gộp chỉ xem được trên máy chính. Cần sửa: nhóm sửa trên máy mình rồi gửi lại – app thay đúng phần cũ,
   không cộng dồn. Bấm "Bỏ" để gỡ một phần đã gộp.
 - Chỉ máy chính chốt, in và lấy chữ ký. Máy nhóm không chốt.
+
+IN / LƯU PDF TỪ ĐIỆN THOẠI (từ bản 0.6.2)
+- Tab "Chốt & in" → "Xem & in biên bản" → "In / Lưu PDF". PHẦN KÝ XÁC NHẬN CHỈ Ở TỜ CUỐI, giống Excel để in.
+  Các tờ trước chỉ có bảng hạng mục, chân tờ ghi "Tờ i/N (ký xác nhận ở tờ N)" kèm mã biên bản, mã kiểm tra, mã QR.
+  Tờ ký luôn có ít nhất 3 hạng mục (hoặc tất cả nếu ít hơn 3), không để tờ ký trơ trọi.
+- Sau khi cập nhật bản này, nạp thử một PDF nhiều tờ vào BTSmart 4.0 để chắc chắn phần mềm vẫn đọc đúng.
 
 EXCEL ĐỂ IN (gửi về máy tính)
 - Tab "Chốt & in": sau khi chốt, bấm "Excel để in (gửi máy tính)". Chưa chốt thì nút là "Excel bản nháp".
