@@ -1,5 +1,5 @@
 /* BTSmart Hiện trường – lưu sẵn ứng dụng để mở được khi không có mạng */
-var CACHE = 'btsmart-ht-0.6.3';
+var CACHE = 'btsmart-ht-0.6.5';
 var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -15,7 +15,8 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
     /* Có mạng: lấy bản mới (chờ tối đa 3 giây); mất mạng hoặc sóng yếu: dùng bản đã lưu */
-    var net = fetch(req).then(function (resp) {
+    /* no-cache: luôn hỏi lại máy chủ, không dùng bản index.html trình duyệt còn giữ trong bộ nhớ đệm HTTP (GitHub Pages giữ tới 10 phút) */
+    var net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (resp) {
       if (resp && resp.ok) { var copy = resp.clone(); caches.open(CACHE).then(function (c) { c.put('./index.html', copy); }); }
       return resp;
     });

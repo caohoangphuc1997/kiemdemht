@@ -174,8 +174,9 @@ textarea.in{min-height:70px;resize:vertical}
   .sheet:last-child{break-after:auto;page-break-after:auto}
 }
 /* gợi ý tìm đơn giá */
-.sugg{display:none;position:absolute;left:10px;right:10px;z-index:30;max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:1px solid var(--line-s);border-radius:10px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.sugg{display:none;touch-action:pan-y;position:absolute;left:10px;right:10px;z-index:30;max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:1px solid var(--line-s);border-radius:10px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .sg-free{background:#F4F8F2}
+.sg-re .sg-n{color:#1d4f8a}
 .sg-free .sg-n{color:var(--pri-d)}
 .src-tag{font-size:12px;color:var(--pri-d);background:var(--pri-l);border-radius:6px;padding:2px 8px;margin-top:6px;display:inline-block}
 .part-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
@@ -2898,11 +2899,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
 
 </script>
 <script>
-/* BTSmart Hiện trường – ứng dụng thống kê, kiểm đếm tài sản trên điện thoại (phiên bản 0.6.3) */
+/* BTSmart Hiện trường – ứng dụng thống kê, kiểm đếm tài sản trên điện thoại (phiên bản 0.6.5) */
 (function () {
   'use strict';
   var E = BTSExpr, U = BTSUtil;
-  var APP_VER = '0.6.3';
+  var APP_VER = '0.6.5';
   var SCHEMA = 'btsmart-hientruong/0.3', SCHEMA_V1 = 'btsmart-hientruong/0.1';
   var CAT = BTSCatalog;
 
@@ -4247,7 +4248,42 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     state.catalog = c; rebuildIndex();
     return Store.put('kv', 'catalog', c).catch(function (e) { toast('Không lưu được bảng đơn giá: ' + (e && e.message || e), true); });
   }
-  function suggHtml(q, unit) {
+  /* Dùng lại hạng mục đã nhập: ưu tiên hồ sơ đang mở (dòng gần nhất trước), rồi các hồ sơ khác (dùng nhiều trước).
+     Chọn là điền luôn tên, ĐVT và đơn giá đã gắn – chỉ còn nhập kích thước. */
+  var PRICE_KEYS = ['cid', 'maDG', 'tenDG', 'nhomDG', 'dvtDG', 'giaDG', 'giaTextDG', 'nguonDG', 'dkDG', 'canCuDG', 'extraDG'];
+  var reuseItems = [];
+  function reuseList(rowId) {
+    var seen = {}, cur = [], other = {}, h = state.cur;
+    function key(r) { return CAT.normText(String(r.ten || '').trim()) + '|' + (r.dvt || '') + '|' + (r.cid || ''); }
+    if (h) for (var i = h.rows.length - 1; i >= 0; i--) {
+      var r = h.rows[i]; if (r.loai !== 'muc' || r.id === rowId || !String(r.ten || '').trim()) continue;
+      var k = key(r); if (seen[k]) { seen[k].n++; continue; }
+      seen[k] = { r: r, n: 1, here: true }; cur.push(seen[k]);
+    }
+    state.list.forEach(function (x) {
+      if (h && x.id === h.id) return;
+      x.rows.forEach(function (r) {
+        if (r.loai !== 'muc' || !String(r.ten || '').trim()) return;
+        var k = key(r); if (seen[k]) { seen[k].n++; return; }
+        if (!other[k]) other[k] = { r: r, n: 0, here: false }; other[k].n++;
+      });
+    });
+    var rest = Object.keys(other).map(function (k) { return other[k]; }).sort(function (a, b) { return b.n - a.n; });
+    return cur.concat(rest);
+  }
+  function reuseHtml(q, rowId, max) {
+    var qn = CAT.normText(String(q || '').trim());
+    var list = reuseList(rowId).filter(function (e) { var nn = CAT.normText(e.r.ten); return !qn || (nn !== qn && nn.indexOf(qn) >= 0) || (nn === qn && e.r.cid); });
+    if (!qn) list = list.filter(function (e) { return e.here; }).concat(list.filter(function (e) { return !e.here; }).slice(0, 3));
+    reuseItems = list.slice(0, max);
+    if (!reuseItems.length) return '';
+    return '<div class="sg-h">' + (qn ? 'Đã dùng – chọn để điền tên, ĐVT, đơn giá' : 'Dùng lại hạng mục đã nhập – chọn để điền tên, ĐVT, đơn giá') + '</div>' +
+      reuseItems.map(function (e, k) {
+        var meta = [e.r.dvt ? 'ĐVT ' + e.r.dvt : '', e.r.cid ? 'đã gắn đơn giá' : 'gõ tự do', e.here ? (e.n > 1 ? e.n + ' lần trong hồ sơ này' : 'có trong hồ sơ này') : 'hồ sơ khác'].filter(Boolean).join(' · ');
+        return '<button type="button" class="sg sg-re" data-act="reuse" data-k="' + k + '"><span class="sg-n">↺ ' + esc(String(e.r.ten).trim()) + '</span><span class="sg-m">' + esc(meta) + '</span></button>';
+      }).join('');
+  }
+  function suggHtml(q, unit, rowId) {
     var out = '', res = state.cindex ? CAT.search(state.cindex, q, 7, { unit: unit || '' }) : [];
     if (res.length) out += '<div class="sg-h">Đơn giá gợi ý – chọn để gắn giá, hoặc cứ gõ tiếp tên tự do</div>';
     res.forEach(function (it, k) {
@@ -4256,18 +4292,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       out += '<button type="button" class="sg" data-act="pick" data-cid="' + esc(it.id) + '"><span class="sg-n">' + esc(fn.ten) + '</span>' +
         (meta ? '<span class="sg-m">' + esc(meta) + '</span>' : '') + '</button>';
     });
-    var qn = CAT.normText(q);
-    var used = (state.names || []).filter(function (n) { var nn = CAT.normText(n); return qn && nn !== qn && nn.indexOf(qn) >= 0; }).slice(0, 3);
-    if (used.length) out += '<div class="sg-h">Tên đã dùng</div>' + used.map(function (n, k) {
-      return '<button type="button" class="sg" data-act="pick-name" data-name="' + esc(n) + '"><span class="sg-n">' + esc(n) + '</span></button>';
-    }).join('');
+    out = reuseHtml(q, rowId, 5) + out;
     if (!out) return '';
     if (!state.cindex) out = '<div class="sg-h">Chưa nạp bảng đơn giá – vào Cài đặt để nạp</div>' + out;
     return '<button type="button" class="sg sg-free" data-act="free"><span class="sg-n">✓ Giữ tên đã gõ</span><span class="sg-m">Không có trong bảng giá – không gắn đơn giá</span></button>' + out;
   }
   function showSugg(card, val) {
     var box = card && $('[data-sugg]', card); if (!box) return;
-    var us = $('[data-f="dvt"]', card), html = state.project.dgGoiY !== false && String(val || '').trim().length >= 2 ? suggHtml(val, us ? us.value : '') : '';
+    var us = $('[data-f="dvt"]', card), rowId = card.getAttribute('data-id'), len = String(val || '').trim().length;
+    var html = len >= 2 ? (state.project.dgGoiY !== false ? suggHtml(val, us ? us.value : '', rowId) : reuseHtml(val, rowId, 5))
+      : len === 0 ? reuseHtml('', rowId, 8) : '';
     if (box._h !== html) { box.innerHTML = html; box._h = html; box.scrollTop = 0; }
     var top = $('.rc-top', card);
     if (top) box.style.top = (top.offsetTop + top.offsetHeight + 4) + 'px';      /* hộp gợi ý nổi đè lên, không đẩy các dòng bên dưới */
@@ -4496,6 +4530,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
         ask('Xóa ảnh này?', 'Xóa', true).then(function (ok) { if (ok) Store.del('anh', b.getAttribute('data-id')).then(function () { loadThumbs(h); }); });
         break;
       case 'free': keepFree(b.closest('.rc')); break;
+      case 'reuse': {
+        if (!h || h.locked || !card) return;
+        var ri = findRow(h, rid), src = reuseItems[+b.getAttribute('data-k')]; if (ri < 0 || !src) return;
+        var tr = h.rows[ri];
+        tr.ten = String(src.r.ten).trim(); tr.dvt = src.r.dvt || tr.dvt;
+        PRICE_KEYS.forEach(function (k) { if (src.r[k] !== undefined) tr[k] = clone(src.r[k]); else delete tr[k]; });
+        if (E.unitKind(tr.dvt) === 'count' && src.r.qc && !tr.qc) tr.qc = src.r.qc;
+        save(h); learnNames();
+        rerenderRows(tr.id, E.unitKind(tr.dvt) === 'count' ? 'sl' : 'ct');
+        break;
+      }
       case 'pick': case 'pick-name': {
         if (!h || h.locked || !card) return;
         var pi = findRow(h, rid); if (pi < 0) return;
@@ -4546,7 +4591,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
   });
 
   /* Bàn phím phụ cho công thức */
-  document.addEventListener('pointerdown', function (e) { if (e.target.closest('[data-kp]') || e.target.closest('.sg')) e.preventDefault(); });
+  document.addEventListener('pointerdown', function (e) { if (e.target.closest('[data-kp]') || e.target.closest('.sugg')) e.preventDefault(); });
   document.addEventListener('click', function (e) {
     var k = e.target.closest('[data-kp]'); if (!k) return;
     var inp = document.activeElement;
@@ -4576,7 +4621,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       lastExpr = e.target; var card = e.target.closest('.rc');
       var res = $('[data-res]', card); card.insertBefore(kp, res); kp.classList.add('on');
     } else if (kp && !(e.target.closest && e.target.closest('#kp'))) later(e.target, function () { var k2 = $('#kp'); if (k2 && !isActive('.expr')) k2.classList.remove('on'); });
-    if (!(e.target.matches && e.target.matches('.nm'))) later(e.target, function () { if (!isActive('.nm')) $$('.sugg.on').forEach(function (x) { x.classList.remove('on'); x.innerHTML = ''; }); });
+    if (e.target.closest && e.target.closest('.sugg')) return;              /* chạm/vuốt trong danh sách gợi ý: giữ nguyên */
+    if (!(e.target.matches && e.target.matches('.nm'))) later(e.target, function () { if (!isActive('.nm')) $$('.sugg.on').forEach(function (x) { x.classList.remove('on'); x.innerHTML = ''; x._h = ''; }); });
+    else if (!e.target.readOnly && !e.target.value.trim()) { var cN = e.target.closest('.rc'); if (cN && state.cur && !state.cur.locked) { var iN = findRow(state.cur, cN.getAttribute('data-id')); if (iN >= 0 && state.cur.rows[iN].loai === 'muc') showSugg(cN, ''); } }
   });
   /* Bấm nút (VD “+ Hạng mục”) ngay sau khi gõ: chưa thu bàn phím số/gợi ý để nút không bị xô lệch làm trượt mất cú bấm */
   function later(target, fn) { if (target && target.closest && target.closest('button, [data-act], label')) setTimeout(fn, 350); else fn(); }

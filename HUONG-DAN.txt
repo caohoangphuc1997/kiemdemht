@@ -1,4 +1,4 @@
-BTSmart Hiện trường – phiên bản 0.6.3
+BTSmart Hiện trường – phiên bản 0.6.5
 
 ĐƯA LÊN GITHUB PAGES
 1. Giải nén file zip, được thư mục có 7 file (index.html, sw.js, manifest.webmanifest, 2 biểu tượng, don-gia.xlsx, file này).
@@ -52,6 +52,11 @@ NHIỀU NHÓM CÙNG KIỂM ĐẾM MỘT HỘ (VD nhà 5 tầng)
 - Dòng đã gộp chỉ xem được trên máy chính. Cần sửa: nhóm sửa trên máy mình rồi gửi lại – app thay đúng phần cũ,
   không cộng dồn. Bấm "Bỏ" để gỡ một phần đã gộp.
 - Chỉ máy chính chốt, in và lấy chữ ký. Máy nhóm không chốt.
+
+DÙNG LẠI HẠNG MỤC ĐÃ NHẬP (từ bản 0.6.5)
+- Bấm "+ Hạng mục": ô tên trống sẽ hiện ngay danh sách "↺ Dùng lại" – các hạng mục đã nhập trong hồ sơ này (gần nhất trước),
+  rồi các hạng mục hay dùng ở hồ sơ khác. Chọn là điền luôn tên, ĐVT và đơn giá đã gắn; chỉ còn nhập kích thước/số lượng.
+- Khi gõ vài chữ, các hạng mục đã dùng khớp chữ đó hiện lên đầu danh sách, trước phần đơn giá gợi ý.
 
 SAO LƯU TỰ ĐỘNG VÀ NHẮC SAO LƯU (từ bản 0.6.3)
 - Cài đặt → Dữ liệu trên máy → "Tự động sao lưu trong máy": mặc định mỗi 2 phút (chọn được 1–60 phút hoặc Tắt).
