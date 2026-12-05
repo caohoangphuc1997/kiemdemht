@@ -1,4 +1,4 @@
-BTSmart Hiện trường – phiên bản 0.6.5
+BTSmart Hiện trường – phiên bản 0.6.6
 
 ĐƯA LÊN GITHUB PAGES
 1. Giải nén file zip, được thư mục có 7 file (index.html, sw.js, manifest.webmanifest, 2 biểu tượng, don-gia.xlsx, file này).
@@ -52,6 +52,13 @@ NHIỀU NHÓM CÙNG KIỂM ĐẾM MỘT HỘ (VD nhà 5 tầng)
 - Dòng đã gộp chỉ xem được trên máy chính. Cần sửa: nhóm sửa trên máy mình rồi gửi lại – app thay đúng phần cũ,
   không cộng dồn. Bấm "Bỏ" để gỡ một phần đã gộp.
 - Chỉ máy chính chốt, in và lấy chữ ký. Máy nhóm không chốt.
+
+MÀN HÌNH HẠNG MỤC GỌN HƠN (từ bản 0.6.6)
+- Hàng nút "+ Hạng mục · + Phòng · + Công trình · ↑" luôn nằm ở đáy màn hình, không phải cuộn xuống cuối.
+- Dòng đã nhập xong (có tên, ĐVT, khối lượng, không lỗi) tự thu gọn còn 2 hàng chữ; chạm vào để mở ra sửa.
+  Bỏ tích "Thu gọn dòng đã xong" nếu muốn xem đầy đủ mọi dòng.
+- Hàng nút tên công trình ở đầu danh sách: chạm để nhảy tới. Nút ▾ cạnh tên công trình: gập/mở cả công trình.
+- Nút "Chỉ dòng có lỗi, cảnh báo": chỉ hiện các dòng cần xem lại. Lề trái đỏ = lỗi, vàng = cảnh báo.
 
 DÙNG LẠI HẠNG MỤC ĐÃ NHẬP (từ bản 0.6.5)
 - Bấm "+ Hạng mục": ô tên trống sẽ hiện ngay danh sách "↺ Dùng lại" – các hạng mục đã nhập trong hồ sơ này (gần nhất trước),
