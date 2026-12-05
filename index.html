@@ -2902,7 +2902,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
 (function () {
   'use strict';
   var E = BTSExpr, U = BTSUtil;
-  var APP_VER = '0.6.2';
+  var APP_VER = '0.6.3';
   var SCHEMA = 'btsmart-hientruong/0.3', SCHEMA_V1 = 'btsmart-hientruong/0.1';
   var CAT = BTSCatalog;
 
@@ -3036,7 +3036,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     hienKhoiLuong: true,
     sttKieu: 'dau',
     ghiChuCuoi: 'Bảng này xác nhận khối lượng, quy cách tài sản tại thời điểm kiểm đếm; giá trị bồi thường được xác định theo phương án được cấp có thẩm quyền phê duyệt.',
-    dgUrl: 'don-gia.xlsx', dgAuto: true, dgHienGia: true, dgGoiY: true, dgVietTat: BTSCatalog.DEFAULT_ABBR, dgMap: {}
+    dgUrl: 'don-gia.xlsx', dgAuto: true, dgHienGia: true, dgGoiY: true, dgVietTat: BTSCatalog.DEFAULT_ABBR, dgMap: {},
+    autoBkPhut: 2, nhacGio: 4
   };
   var KY_PARTIES = [
     ['chuHo', 'Chủ hộ'], ['toDanPho', 'ĐD. Tổ dân phố'],
@@ -3191,7 +3192,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
   }
   function saveProject() { return Store.put('kv', 'project', state.project); }
   function flushAll() { Object.keys(saveTimers).forEach(function (id) { clearTimeout(saveTimers[id]); }); if (state.cur) Store.put('hoso', state.cur.id, state.cur); }
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushAll(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { flushAll(); if (autoOn()) autoSnapshot(); } });
   window.addEventListener('pagehide', flushAll);
 
   function learnNames() {
@@ -3257,6 +3258,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       '<div class="stat"><b>' + ((counts['cho-ky'] || 0) + (counts['ky-mot-phan'] || 0)) + '</b><span>chờ ký / ký thiếu</span></div>' +
       '<div class="stat"><b>' + (counts['da-ky'] || 0) + '</b><span>đã ký đủ</span></div>' +
       '<div class="stat"><b>' + ((counts['tu-choi'] || 0) + (counts['vang-mat'] || 0) + (counts['chua-thong-nhat'] || 0)) + '</b><span>vướng mắc</span></div></div>';
+    html += backupNag();
     if (list.some(function (h) { return h.sample; })) {
       html += '<div class="note info">Hồ sơ mẫu được dựng lại từ 10 tờ bảng thống kê viết tay (đã thay tên hộ, số thửa). Mở ra để xem cách nhập, các cảnh báo tự động và bản in A4. Có thể xóa khi không cần.</div>';
     }
@@ -3482,6 +3484,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       ta('Dòng ghi chú cuối mỗi tờ', 'ghiChuCuoi', 3) + '</div>' +
       '<div class="card"><h2>Dữ liệu trên máy</h2><p class="small mut" style="margin-top:0">Nơi lưu: ' + (Store.mode() === 'idb' ? 'bộ nhớ IndexedDB của trình duyệt' : 'localStorage (dung lượng nhỏ – nên sao lưu thường xuyên)') +
       '. <span id="persist-st"></span></p><div class="row"><button class="btn" data-act="persist">Yêu cầu lưu trữ bền vững</button></div>' +
+      autoBkCard() +
       '<div class="row" style="margin-top:8px"><button class="btn pri" data-act="backup">Sao lưu toàn bộ (.json)</button>' +
       '<label class="btn">Khôi phục từ file<input type="file" accept=".json,application/json" data-restore style="display:none"></label></div>' +
       '<p class="small mut">Nên sao lưu cuối mỗi buổi kiểm đếm và chép file về máy tính cơ quan bằng cáp. Không gửi file qua Zalo hay mạng xã hội vì có dữ liệu cá nhân.</p>' +
@@ -4047,6 +4050,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       var d = new Date(), name = 'btsmart-hientruong-saoluu-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + '.json';
       download(name, JSON.stringify({ schema: SCHEMA + '/saoluu', xuatLuc: d.toISOString(), project: state.project, hoso: state.list, anh: photos }), 'application/json');
       toast('Đã tạo file sao lưu ' + state.list.length + ' hồ sơ, ' + photos.length + ' ảnh');
+      bk.lastFile = d.getTime(); Store.put('kv', 'lastFileBackup', bk.lastFile).catch(function () { });
+      if (state.view === 'list') render(); else refreshAutoBox();
     });
   }
   function restore(file) {
@@ -4057,6 +4062,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       if (!obj || !Array.isArray(obj.hoso)) { toast('Không phải file sao lưu của BTSmart Hiện trường', true); return; }
       ask('Khôi phục ' + obj.hoso.length + ' hồ sơ và ' + (obj.anh || []).length + ' ảnh?\nHồ sơ trùng mã sẽ được ghi đè bằng bản trong file.', 'Khôi phục').then(function (ok) {
         if (!ok) return;
+        autoSnapshot();                                          /* giữ một bản hiện trạng để quay lại nếu khôi phục nhầm */
         var jobs = obj.hoso.map(function (h) { return Store.put('hoso', h.id, h); });
         (obj.anh || []).forEach(function (ph) {
           var c = {}; for (var k in ph) c[k] = ph[k];
@@ -4069,6 +4075,96 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       });
     };
     fr.readAsText(file);
+  }
+
+  /* ======================= SAO LƯU TỰ ĐỘNG ======================= */
+  /* Trình duyệt không cho web tự ghi file ra máy mỗi vài phút (Android sẽ tải xuống liên tục, iPhone chặn).
+     Vì vậy: (1) cứ N phút, nếu dữ liệu có thay đổi, app lưu một bản chụp hồ sơ + cài đặt vào chính bộ nhớ app
+     (giữ 10 bản gần nhất + bản cuối của mỗi ngày trong 7 ngày) để quay lại khi sửa nhầm, xóa nhầm;
+     (2) nhắc sao lưu ra file khi quá số giờ đặt trong Cài đặt – chỉ file mới cứu được khi mất máy, xóa dữ liệu trình duyệt. */
+  var AUTO_KEEP = 10, AUTO_DAYS = 7;
+  var bk = { index: [], lastFile: 0, lastSig: '', busy: false };
+  function strHash(t) { var x = 2166136261; for (var i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0).toString(36); }
+  function dataSig() { return strHash(state.list.map(function (h) { return h.id + ':' + (h.updatedAt || 0); }).sort().join('|') + '#' + JSON.stringify(state.project)); }
+  function autoOn() { return Store.mode() === 'idb' && +state.project.autoBkPhut > 0; }
+  function pruneAuto(idx) {
+    var keep = {}, day = {}, now = Date.now();
+    idx.slice(-AUTO_KEEP).forEach(function (e) { keep[e.key] = 1; });
+    idx.forEach(function (e) { if (now - e.ts < AUTO_DAYS * 864e5) day[new Date(e.ts).toDateString()] = e; });
+    Object.keys(day).forEach(function (d) { keep[day[d].key] = 1; });
+    return { keep: idx.filter(function (e) { return keep[e.key]; }), drop: idx.filter(function (e) { return !keep[e.key]; }) };
+  }
+  function autoSnapshot() {
+    if (Store.mode() !== 'idb' || bk.busy) return Promise.resolve(false);
+    var sig = dataSig();
+    if (sig === bk.lastSig) return Promise.resolve(false);
+    if (!state.list.some(function (h) { return !h.sample; }) && !bk.index.length) { bk.lastSig = sig; return Promise.resolve(false); }
+    bk.busy = true;
+    var ts = Date.now(), key = 'autobk:' + ts;
+    var txt = JSON.stringify({ schema: SCHEMA + '/saoluu', xuatLuc: new Date(ts).toISOString(), tuDong: true, project: state.project, hoso: state.list, anh: [] });
+    var pr = pruneAuto(bk.index.concat([{ key: key, ts: ts, n: state.list.length, bytes: txt.length, sig: sig }]));
+    return Store.put('kv', key, txt).then(function () { return Store.put('kv', 'autobk-index', pr.keep); }).then(function () {
+      bk.index = pr.keep; bk.lastSig = sig;
+      pr.drop.forEach(function (e) { Store.del('kv', e.key).catch(function () { }); });
+      refreshAutoBox(); return true;
+    }).catch(function () { return false; }).then(function (r) { bk.busy = false; return r; });
+  }
+  function autoTick() {
+    if (!autoOn()) return;
+    var last = bk.index.length ? bk.index[bk.index.length - 1].ts : 0;
+    if (Date.now() - last >= +state.project.autoBkPhut * 60000 - 2000) autoSnapshot();
+  }
+  function kb(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
+  function pendingChanges() {
+    return state.list.filter(function (h) { return !h.sample && (h.updatedAt || 0) > bk.lastFile; });
+  }
+  function backupNag() {
+    var hrs = +state.project.nhacGio; if (!hrs) return '';
+    var ch = pendingChanges(); if (!ch.length) return '';
+    var since = bk.lastFile || Math.min.apply(null, ch.map(function (h) { return h.updatedAt || Date.now(); }));
+    if (Date.now() - since < hrs * 3600000) return '';
+    return '<div class="note warn"><b>Nhắc sao lưu ra file:</b> ' + (bk.lastFile ? 'lần gần nhất lúc ' + vnDateTime(bk.lastFile) : 'chưa sao lưu ra file lần nào') +
+      ', đã có ' + ch.length + ' hồ sơ thay đổi. Bản tự động chỉ nằm trong máy này – mất máy hoặc xóa dữ liệu trình duyệt là mất.' +
+      '<div class="row" style="margin-top:8px"><button class="btn pri" data-act="backup">Sao lưu ra file ngay</button></div></div>';
+  }
+  function autoBkList() {
+    if (Store.mode() !== 'idb') return '<p class="small mut">Trình duyệt này không có IndexedDB nên không lưu được bản tự động. Hãy sao lưu ra file sau mỗi hộ.</p>';
+    var rows = bk.index.slice().reverse().map(function (e) {
+      return '<div class="row" style="justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:6px 0"><span class="small">' + vnDateTime(e.ts) + ' · ' + e.n + ' hồ sơ · ' + kb(e.bytes) +
+        '</span><button class="btn" data-act="autobk-restore" data-k="' + esc(e.key) + '">Khôi phục</button></div>';
+    }).join('');
+    return '<p class="small mut" style="margin:6px 0">Sao lưu ra file gần nhất: <b>' + (bk.lastFile ? vnDateTime(bk.lastFile) : 'chưa có') + '</b>. ' +
+      (bk.index.length ? 'Bản tự động trên máy (10 bản mới nhất và bản cuối mỗi ngày trong 7 ngày; không gồm ảnh):' : 'Chưa có bản tự động nào.') + '</p>' + rows +
+      '<div class="row" style="margin-top:6px"><button class="btn" data-act="autobk-now">Lưu một bản tự động ngay</button></div>';
+  }
+  function autoBkCard() {
+    var p = state.project, m = +p.autoBkPhut, g = +p.nhacGio;
+    function opt(v, cur, label) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + label + '</option>'; }
+    return '<label class="f" style="margin-top:10px"><span>Tự động sao lưu trong máy (khi có thay đổi)</span><select class="in" data-pf="autoBkPhut">' +
+      [0, 1, 2, 5, 10, 15, 30, 60].map(function (v) { return opt(v, m, v ? 'Mỗi ' + v + ' phút' : 'Tắt'); }).join('') + '</select></label>' +
+      '<label class="f"><span>Nhắc sao lưu ra file khi quá</span><select class="in" data-pf="nhacGio">' +
+      [0, 1, 2, 4, 8, 24, 48].map(function (v) { return opt(v, g, v ? v + ' giờ' : 'Không nhắc'); }).join('') + '</select></label>' +
+      '<div id="autobk-box">' + autoBkList() + '</div>';
+  }
+  function refreshAutoBox() { var el = $('#autobk-box'); if (el) el.innerHTML = autoBkList(); }
+  function restoreAuto(key) {
+    var e = bk.index.filter(function (x) { return x.key === key; })[0]; if (!e) return;
+    Store.get('kv', key).then(function (txt) {
+      var obj; try { obj = JSON.parse(txt); } catch (er) { obj = null; }
+      if (!obj || !Array.isArray(obj.hoso)) { toast('Bản tự động này bị hỏng, không khôi phục được', true); return; }
+      ask('Khôi phục về bản tự động lúc ' + vnDateTime(e.ts) + ' (' + obj.hoso.length + ' hồ sơ)?\nHồ sơ có trong bản này được đưa về đúng như lúc đó (kể cả hồ sơ đã xóa); hồ sơ tạo sau thời điểm này vẫn giữ nguyên. Trước khi khôi phục, app tự lưu một bản hiện trạng để có thể quay lại.', 'Khôi phục').then(function (ok) {
+        if (!ok) return;
+        flushAll();
+        autoSnapshot().then(function () {
+          var jobs = obj.hoso.map(function (h) { return Store.put('hoso', h.id, h); });
+          if (obj.project) {
+            var keepAuto = { autoBkPhut: state.project.autoBkPhut, nhacGio: state.project.nhacGio };
+            state.project = Object.assign(clone(DEFAULT_PROJECT), obj.project, keepAuto); jobs.push(saveProject());
+          }
+          return Promise.all(jobs).then(loadAll).then(function () { go('list'); toast('Đã khôi phục bản lúc ' + vnDateTime(e.ts)); });
+        }).catch(function (er) { toast('Lỗi khi khôi phục: ' + (er && er.message || er), true); });
+      });
+    });
   }
 
   /* ======================= ẢNH ======================= */
@@ -4321,9 +4417,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       case 'open': go('hoso', b.getAttribute('data-id'), 'rows'); break;
       case 'tab': state.tab = b.getAttribute('data-tab'); history.replaceState({ v: 'hoso', id: h.id, tab: state.tab }, ''); render(); window.scrollTo(0, 0); break;
       case 'del-hoso':
-        ask('Xóa hồ sơ “' + (h.chuSuDung || h.ma) + '”? Thao tác này không hoàn tác được.', 'Xóa', true).then(function (ok) {
+        ask('Xóa hồ sơ “' + (h.chuSuDung || h.ma) + '”? Ảnh của hồ sơ bị xóa hẳn; số liệu còn lấy lại được từ bản sao lưu tự động.', 'Xóa', true).then(function (ok) {
           if (!ok) return;
-          Store.del('hoso', h.id).then(function () {
+          flushAll();
+          autoSnapshot().then(function () { return Store.del('hoso', h.id); }).then(function () {
             return Store.all('anh').then(function (ps) { return Promise.all(ps.filter(function (p) { return p.hosoId === h.id; }).map(function (p) { return Store.del('anh', p.id); })); });
           }).then(function () { state.list = state.list.filter(function (x) { return x.id !== h.id; }); go('list'); toast('Đã xóa hồ sơ'); });
         });
@@ -4434,12 +4531,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
         break;
       case 'persist': requestPersist(false); break;
       case 'backup': backupAll(); break;
+      case 'autobk-restore': restoreAuto(b.getAttribute('data-k')); break;
+      case 'autobk-now': autoSnapshot().then(function (made) { refreshAutoBox(); toast(made ? 'Đã lưu một bản tự động' : 'Dữ liệu chưa thay đổi so với bản tự động gần nhất'); }); break;
       case 'wipe':
         ask('Xóa TOÀN BỘ hồ sơ, ảnh và cài đặt trên máy này?\nHãy chắc chắn đã có file sao lưu.', 'Xóa toàn bộ', true).then(function (ok) {
           if (!ok) return;
           ask('Xác nhận lần nữa: xóa vĩnh viễn?', 'Xóa vĩnh viễn', true).then(function (ok2) {
             if (!ok2) return;
-            Store.clear().then(function () { state.list = []; state.project = clone(DEFAULT_PROJECT); go('list'); toast('Đã xóa toàn bộ dữ liệu'); });
+            Store.clear().then(function () { state.list = []; state.project = clone(DEFAULT_PROJECT); bk.index = []; bk.lastFile = 0; bk.lastSig = ''; go('list'); toast('Đã xóa toàn bộ dữ liệu'); });
           });
         });
         break;
@@ -4563,12 +4662,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       var pf = t.getAttribute('data-pf');
       state.project[pf] = t.type === 'checkbox' ? t.checked : t.value; saveProject();
       if (pf === 'dgHienGia' && state.cur) render();
+      if (pf === 'autoBkPhut' || pf === 'nhacGio') { state.project[pf] = +t.value; saveProject(); refreshAutoBox(); }
     }
   });
 
   /* ======================= KHỞI ĐỘNG ======================= */
   function loadAll() {
-    return Promise.all([Store.get('kv', 'project'), Store.all('hoso'), Store.get('kv', 'catalog')]).then(function (r) {
+    return Promise.all([Store.get('kv', 'project'), Store.all('hoso'), Store.get('kv', 'catalog'), Store.get('kv', 'autobk-index'), Store.get('kv', 'lastFileBackup')]).then(function (r) {
+      bk.index = Array.isArray(r[3]) ? r[3] : []; bk.lastFile = r[4] || 0;
+      bk.lastSig = bk.index.length ? bk.index[bk.index.length - 1].sig : '';
       if (r[0]) state.project = Object.assign(clone(DEFAULT_PROJECT), r[0]);
       if (state.project.dgVietTat === CAT.DEFAULT_ABBR_V02) { state.project.dgVietTat = CAT.DEFAULT_ABBR; Store.put('kv', 'project', state.project).catch(function () { }); }
       state.list = r[1] || [];
@@ -4588,6 +4690,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     history.replaceState({ v: 'list' }, '');
     render();
     if (Store.mode() !== 'idb') toast('Trình duyệt không cho dùng IndexedDB – dữ liệu lưu tạm ở localStorage, nhớ sao lưu', true);
+    setInterval(autoTick, 15000); setTimeout(autoTick, 5000);
     if (state.project.dgAuto && state.project.dgUrl && navigator.onLine !== false && /^https?:$/.test(location.protocol)) setTimeout(function () { fetchCatalog(false); }, 1200);
   });
 

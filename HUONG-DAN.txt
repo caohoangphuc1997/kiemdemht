@@ -1,4 +1,4 @@
-BTSmart Hiện trường – bản thử 0.6.2
+BTSmart Hiện trường – bản thử 0.6.3
 
 ĐƯA LÊN GITHUB PAGES
 1. Giải nén file zip, được thư mục có 7 file (index.html, sw.js, manifest.webmanifest, 2 biểu tượng, don-gia.xlsx, file này).
@@ -52,6 +52,14 @@ NHIỀU NHÓM CÙNG KIỂM ĐẾM MỘT HỘ (VD nhà 5 tầng)
 - Dòng đã gộp chỉ xem được trên máy chính. Cần sửa: nhóm sửa trên máy mình rồi gửi lại – app thay đúng phần cũ,
   không cộng dồn. Bấm "Bỏ" để gỡ một phần đã gộp.
 - Chỉ máy chính chốt, in và lấy chữ ký. Máy nhóm không chốt.
+
+SAO LƯU TỰ ĐỘNG VÀ NHẮC SAO LƯU (từ bản 0.6.3)
+- Cài đặt → Dữ liệu trên máy → "Tự động sao lưu trong máy": mặc định mỗi 2 phút (chọn được 1–60 phút hoặc Tắt).
+  Chỉ lưu khi dữ liệu có thay đổi; giữ 10 bản mới nhất và bản cuối mỗi ngày trong 7 ngày. Bản tự động không gồm ảnh.
+  Bấm "Khôi phục" ở bản nào để đưa hồ sơ về đúng lúc đó (lấy lại được cả hồ sơ lỡ xóa). Trước khi khôi phục, app tự lưu bản hiện trạng.
+- Bản tự động nằm ngay trong trình duyệt của máy: mất máy, hỏng máy, xóa dữ liệu trình duyệt là mất cả bản tự động.
+  Vì vậy vẫn phải "Sao lưu toàn bộ (.json)" ra file và chép về máy tính. Ô "Nhắc sao lưu ra file khi quá" (mặc định 4 giờ)
+  sẽ hiện nhắc ở màn hình đầu khi có hồ sơ thay đổi mà chưa sao lưu ra file quá số giờ đó.
 
 IN / LƯU PDF TỪ ĐIỆN THOẠI (từ bản 0.6.2)
 - Tab "Chốt & in" → "Xem & in biên bản" → "In / Lưu PDF". PHẦN KÝ XÁC NHẬN CHỈ Ở TỜ CUỐI, giống Excel để in.
