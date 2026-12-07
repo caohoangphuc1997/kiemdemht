@@ -1,4 +1,4 @@
-BTSmart Hiện trường – phiên bản 0.6.6
+BTSmart Hiện trường – phiên bản 0.6.7
 
 ĐƯA LÊN GITHUB PAGES
 1. Giải nén file zip, được thư mục có 7 file (index.html, sw.js, manifest.webmanifest, 2 biểu tượng, don-gia.xlsx, file này).
@@ -52,6 +52,10 @@ NHIỀU NHÓM CÙNG KIỂM ĐẾM MỘT HỘ (VD nhà 5 tầng)
 - Dòng đã gộp chỉ xem được trên máy chính. Cần sửa: nhóm sửa trên máy mình rồi gửi lại – app thay đúng phần cũ,
   không cộng dồn. Bấm "Bỏ" để gỡ một phần đã gộp.
 - Chỉ máy chính chốt, in và lấy chữ ký. Máy nhóm không chốt.
+
+CHÂN TỜ BIÊN BẢN (từ bản 0.6.7)
+- Chân mỗi tờ in (PDF và Excel để in) chỉ còn: mã QR · Phiên bản · Tờ i/N · Chốt lúc · dòng ghi chú.
+  Không in mã biên bản và mã kiểm tra nữa; hai mã này vẫn xem được trong app (tab "Chốt & in") và trong Excel dữ liệu.
 
 MÀN HÌNH HẠNG MỤC GỌN HƠN (từ bản 0.6.6)
 - Hàng nút "+ Hạng mục · + Phòng · + Công trình · ↑" luôn nằm ở đáy màn hình, không phải cuộn xuống cuối.
