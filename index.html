@@ -2924,11 +2924,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
 
 </script>
 <script>
-/* BTSmart Hiện trường – ứng dụng thống kê, kiểm đếm tài sản trên điện thoại (phiên bản 0.6.7) */
+/* BTSmart Hiện trường – ứng dụng thống kê, kiểm đếm tài sản trên điện thoại (phiên bản 0.6.8) */
 (function () {
   'use strict';
   var E = BTSExpr, U = BTSUtil;
-  var APP_VER = '0.6.7';
+  var APP_VER = '0.6.8';
   var SCHEMA = 'btsmart-hientruong/0.3', SCHEMA_V1 = 'btsmart-hientruong/0.1';
   var CAT = BTSCatalog;
 
@@ -3712,7 +3712,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       } else {
         var payload = 'BTSHT1|' + h.ma + '|v' + h.version + '|' + (i + 1) + '/' + N + '|' + h.hash.slice(0, 16);
         info = qrSvg(payload) + '<div>Phiên bản ' + h.version + ' · ' + tag +
-          ' · Chốt lúc ' + esc(vnDateTime(h.lockedAt)) + '<br>' + esc(p.ghiChuCuoi) + '</div>';
+          ' · Thời gian kiểm đếm: ' + esc(vnDateTime(h.lockedAt)) + '<br>' + esc(p.ghiChuCuoi) + '</div>';
       }
       meta.innerHTML = info;
     });
@@ -3977,7 +3977,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     var team = String(p.toKiemDem || '').split('\n').map(trim).filter(Boolean);
     var dv1 = trim(p.donVi1), dv2 = trim(p.donVi2), note = trim(p.ghiChuCuoi);
     var metaSample = draft ? 'BẢN NHÁP – CHƯA CHỐT, KHÔNG DÙNG ĐỂ KÝ XÁC NHẬN\nPhiên bản ' + h.version + ' · Tờ 99/99 (ký xác nhận ở tờ 99)\n' + note
-      : 'Phiên bản ' + h.version + ' · Tờ 99/99 (ký xác nhận ở tờ 99) · Chốt lúc ' + vnDateTime(h.lockedAt) + '\n' + note;
+      : 'Phiên bản ' + h.version + ' · Tờ 99/99 (ký xác nhận ở tờ 99) · Thời gian kiểm đếm: ' + vnDateTime(h.lockedAt) + '\n' + note;
     var ft = { gap: 5, f1: hOf(Math.max(lines(dateTxt, 0, 2, false, true), lines(tdp, 3, 5, true))), f2: hOf(1), sign: 48,
       f4: hOf(Math.max(lines(dv1, 0, 2, true, false, 10.5), lines(dv2, 3, 5, true, false, 10.5)), 10.5), f5: hOf(1),
       f6: hOf(Math.max(lines('(Ký, ghi rõ họ tên)', 0, 1, false, true, 11), lines('(Ký tên, đóng dấu)', 2, 2, false, true, 11), lines('(Ký tên, đóng dấu)', 5, 5, false, true, 11)), 11),
@@ -4070,7 +4070,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
         merge(0, 5, [{ t: 'BẢN NHÁP – CHƯA CHỐT, KHÔNG DÙNG ĐỂ KÝ XÁC NHẬN', b: true, sz: 9 }, { t: '\nPhiên bản ' + h.version + ' · ' + tag + '\n' + note, sz: 9 }], S.meta);
       } else {
         images.push({ r: r, c: 0, png: qrPng('BTSHT1|' + h.ma + '|v' + h.version + '|' + (pi + 1) + '/' + N + '|' + h.hash.slice(0, 16)), cx: 17, dx: 0.6, dy: 0.6, name: 'QR ' + tag });
-        merge(2, 5, [{ t: 'Phiên bản ' + h.version + ' · ' + tag + ' · Chốt lúc ' + vnDateTime(h.lockedAt) + '\n' + note, sz: 9 }], S.meta);
+        merge(2, 5, [{ t: 'Phiên bản ' + h.version + ' · ' + tag + ' · Thời gian kiểm đếm: ' + vnDateTime(h.lockedAt) + '\n' + note, sz: 9 }], S.meta);
       }
       breaks.push(r); r++;
     });

@@ -1,4 +1,4 @@
-BTSmart Hiện trường – phiên bản 0.6.7
+BTSmart Hiện trường – phiên bản 0.6.8
 
 ĐƯA LÊN GITHUB PAGES
 1. Giải nén file zip, được thư mục có 7 file (index.html, sw.js, manifest.webmanifest, 2 biểu tượng, don-gia.xlsx, file này).
@@ -53,8 +53,8 @@ NHIỀU NHÓM CÙNG KIỂM ĐẾM MỘT HỘ (VD nhà 5 tầng)
   không cộng dồn. Bấm "Bỏ" để gỡ một phần đã gộp.
 - Chỉ máy chính chốt, in và lấy chữ ký. Máy nhóm không chốt.
 
-CHÂN TỜ BIÊN BẢN (từ bản 0.6.7)
-- Chân mỗi tờ in (PDF và Excel để in) chỉ còn: mã QR · Phiên bản · Tờ i/N · Chốt lúc · dòng ghi chú.
+CHÂN TỜ BIÊN BẢN (từ bản 0.6.7, sửa ở 0.6.8)
+- Chân mỗi tờ in (PDF và Excel để in) chỉ còn: mã QR · Phiên bản · Tờ i/N · Thời gian kiểm đếm · dòng ghi chú.
   Không in mã biên bản và mã kiểm tra nữa; hai mã này vẫn xem được trong app (tab "Chốt & in") và trong Excel dữ liệu.
 
 MÀN HÌNH HẠNG MỤC GỌN HƠN (từ bản 0.6.6)
@@ -79,14 +79,14 @@ SAO LƯU TỰ ĐỘNG VÀ NHẮC SAO LƯU (từ bản 0.6.3)
 
 IN / LƯU PDF TỪ ĐIỆN THOẠI (từ bản 0.6.2)
 - Tab "Chốt & in" → "Xem & in biên bản" → "In / Lưu PDF". PHẦN KÝ XÁC NHẬN CHỈ Ở TỜ CUỐI, giống Excel để in.
-  Các tờ trước chỉ có bảng hạng mục, chân tờ ghi "Tờ i/N (ký xác nhận ở tờ N)" kèm mã biên bản, mã kiểm tra, mã QR.
+  Các tờ trước chỉ có bảng hạng mục, chân tờ ghi "Tờ i/N (ký xác nhận ở tờ N)" kèm phiên bản, thời gian kiểm đếm, mã QR.
   Tờ ký luôn có ít nhất 3 hạng mục (hoặc tất cả nếu ít hơn 3), không để tờ ký trơ trọi.
 - Sau khi cập nhật bản này, nạp thử một PDF nhiều tờ vào BTSmart 4.0 để chắc chắn phần mềm vẫn đọc đúng.
 
 EXCEL ĐỂ IN (gửi về máy tính)
 - Tab "Chốt & in": sau khi chốt, bấm "Excel để in (gửi máy tính)". Chưa chốt thì nút là "Excel bản nháp".
 - File dàn sẵn từng tờ A4: tiêu đề, bảng hạng mục; PHẦN KÝ XÁC NHẬN CHỈ Ở TỜ CUỐI (VD 10 tờ thì tờ 10 có chữ ký).
-  Tờ nào cũng có mã biên bản, mã kiểm tra, mã QR và dòng "ký xác nhận ở tờ N" để không lẫn tờ.
+  Tờ nào cũng có phiên bản, thời gian kiểm đếm, mã QR và dòng "ký xác nhận ở tờ N" để không lẫn tờ.
   Tờ cuối luôn có ít nhất vài hạng mục cùng phần ký, không để tờ ký trơ trọi.
   Mở bằng Excel (hoặc WPS) là in được, không cần chỉnh lề. Bản nháp có dòng "BẢN NHÁP – CHƯA CHỐT" ở đầu mỗi trang.
 - Nên đóng dấu giáp lai các tờ khi lưu hồ sơ, vì các tờ trước không có chữ ký.
