@@ -294,6 +294,15 @@ kbd{display:inline-block;font:12px ui-monospace,Consolas,monospace;border:1px so
 .desk .modal.wide{max-width:900px}
 @media (min-width:1500px){.dk{grid-template-columns:340px minmax(0,1fr)}}
 .desk .sugg{scroll-margin-bottom:76px}
+/* 0.7.2 – thông báo phiên bản mới, có gì mới */
+.upd-bar{position:fixed;left:50%;transform:translateX(-50%);width:calc(100vw - 24px);max-width:560px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:85;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:#1D2420;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:94vw;font-size:14px}
+.upd-bar .btn{min-height:34px;flex:none}
+.upd-bar>span{flex:1 1 180px}
+.upd-bar .btn:not(.pri){background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.wn{max-height:84vh;overflow:auto}
+.wn-v{border-top:1px solid var(--line);padding:8px 0 2px}
+.wn-v ul{margin:4px 0 0;padding-left:20px;font-size:14.5px}
+.wn-v li{margin:2px 0}
 
 </style>
 </head>
@@ -3000,11 +3009,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
 
 </script>
 <script>
-/* BTSmart Hiện trường – ứng dụng thống kê, kiểm đếm tài sản trên điện thoại (phiên bản 0.7.1) */
+/* BTSmart Hiện trường – ứng dụng thống kê, kiểm đếm tài sản trên điện thoại (phiên bản 0.7.2) */
 (function () {
   'use strict';
   var E = BTSExpr, U = BTSUtil;
-  var APP_VER = '0.7.1';
+  var APP_VER = '0.7.2';
   var SCHEMA = 'btsmart-hientruong/0.3', SCHEMA_V1 = 'btsmart-hientruong/0.1';
   var CAT = BTSCatalog;
 
@@ -3669,6 +3678,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       '<label class="btn">Khôi phục từ file<input type="file" accept=".json,application/json" data-restore style="display:none"></label></div>' +
       '<p class="small mut">Nên sao lưu cuối mỗi buổi kiểm đếm và chép file về máy tính cơ quan bằng cáp. Không gửi file qua Zalo hay mạng xã hội vì có dữ liệu cá nhân.</p>' +
       '<button class="btn danger" data-act="wipe">Xóa toàn bộ dữ liệu trên máy</button></div>' +
+      '<div class="card"><h2>Phiên bản</h2><p class="small mut" style="margin-top:0">Đang dùng phiên bản <b>' + APP_VER + '</b>. Khi có bản mới, app tự báo ở cuối màn hình lúc có mạng.</p>' +
+      '<div class="row"><button class="btn" data-act="whatsnew">Có gì mới</button><button class="btn" data-act="check-update">Kiểm tra bản mới</button></div></div>' +
       '<div class="card small mut">BTSmart Hiện trường – phiên bản ' + APP_VER + '. Mã QR tạo bằng thư viện “QR Code for JavaScript” © 2009 Kazuhiko Arase (giấy phép MIT). “QR Code” là nhãn hiệu đã đăng ký của DENSO WAVE INCORPORATED.</div>';
   }
 
@@ -4644,6 +4655,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     var card = b.closest('.rc'), rid = card ? card.getAttribute('data-id') : null;
     switch (act) {
       case 'back': history.back(); break;
+      case 'wn-close': { var wn = $('#whatsnew'); if (wn) wn.remove(); break; }
+      case 'whatsnew': showWhatsNew('', 'Có gì mới trong BTSmart Hiện trường'); break;
+      case 'check-update': checkUpdate(true); break;
+      case 'do-update': doUpdate(); break;
+      case 'upd-later': { var ub = $('#upd-bar'); if (ub) ub.remove(); break; }
       case 'settings': go('settings'); setTimeout(showPersist, 50); break;
       case 'new': {
         var nh = newHoso(false); state.list.push(nh); save(nh, true); go('hoso', nh.id, 'info');
@@ -4938,6 +4954,75 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
   });
 
   /* ======================= KHỞI ĐỘNG ======================= */
+  /* ======================= PHIÊN BẢN MỚI ======================= */
+  /* Ghi mỗi lần cập nhật: sau khi cập nhật, app tự hiện các mục mới kể từ bản người dùng dùng lần trước */
+  var CHANGELOG = [
+    ['0.7.2', 'Báo khi có phiên bản mới: hiện thanh "Đã có phiên bản …" kèm nút Cập nhật ngay.',
+      'Sau khi cập nhật, app tự hiện danh sách tính năng mới (như hộp này).',
+      'Cài đặt → cuối trang có nút "Có gì mới" và "Kiểm tra bản mới".'],
+    ['0.7.1', 'Trên máy tính: danh sách gợi ý không còn che hàng đang nhập.'],
+    ['0.7.0', 'Giao diện cho laptop, máy tính: trang đầu dạng bảng, danh sách hồ sơ ở cột trái, mỗi hạng mục một hàng ngang.',
+      'Phím tắt: Enter sang dòng sau, Ctrl + Enter thêm hạng mục.'],
+    ['0.6.8', 'Chân tờ in ghi "Thời gian kiểm đếm".'],
+    ['0.6.7', 'Chân tờ in không còn mã biên bản và mã kiểm tra (vẫn xem được trong app, trong Excel dữ liệu).'],
+    ['0.6.6', 'Màn hình Hạng mục gọn hơn: dòng đã xong tự thu gọn, nút nhảy tới công trình, lọc dòng có lỗi; hàng nút thêm luôn ở đáy màn hình.'],
+    ['0.6.5', 'Dùng lại hạng mục đã nhập: chọn là có sẵn tên, ĐVT, đơn giá.', 'Danh sách gợi ý cuộn được, không bị đóng.'],
+    ['0.6.4', 'Luôn lấy bản mới nhất khi mở app lúc có mạng.'],
+    ['0.6.3', 'Tự động sao lưu trong máy mỗi 2 phút; nhắc sao lưu ra file.'],
+    ['0.6.2', 'In PDF: phần ký xác nhận chỉ ở tờ cuối.']
+  ];
+  function cmpVer(a, b) {
+    var x = String(a || '0').split('.'), y = String(b || '0').split('.');
+    for (var i = 0; i < Math.max(x.length, y.length); i++) { var d = (+x[i] || 0) - (+y[i] || 0); if (d) return d > 0 ? 1 : -1; }
+    return 0;
+  }
+  function showWhatsNew(from, title) {
+    var list = CHANGELOG.filter(function (c) { return !from || cmpVer(c[0], from) > 0; });
+    if (!list.length) return;
+    if (from) list = list.slice(0, 5);
+    var bg = document.createElement('div'); bg.className = 'modal-bg'; bg.id = 'whatsnew';
+    bg.innerHTML = '<div class="modal wide wn"><h2 style="margin:0 0 4px">' + esc(title || ('Đã cập nhật lên phiên bản ' + APP_VER)) + '</h2>' +
+      '<p class="small mut" style="margin:0 0 10px">' + (from ? 'Những điểm mới kể từ bản ' + esc(from) + ' anh/chị dùng lần trước:' : 'Các thay đổi qua từng phiên bản:') + '</p>' +
+      list.map(function (c) {
+        return '<div class="wn-v"><b>Phiên bản ' + esc(c[0]) + (c[0] === APP_VER ? ' <span class="badge b-green">đang dùng</span>' : '') + '</b><ul>' +
+          c.slice(1).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+      }).join('') +
+      '<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn pri" data-act="wn-close">Đã hiểu</button></div></div>';
+    document.body.appendChild(bg);
+  }
+  function afterUpdateNotice(wasSeeded) {
+    Store.get('kv', 'seenVer').then(function (sv) {
+      if (sv === APP_VER) return;
+      Store.put('kv', 'seenVer', APP_VER).catch(function () { });
+      if (sv) { if (cmpVer(sv, APP_VER) < 0) showWhatsNew(sv); }
+      else if (wasSeeded) showWhatsNew('0.6.8');      /* máy đã dùng bản cũ (trước khi có chức năng này) */
+    }).catch(function () { });
+  }
+  /* Hỏi máy chủ số phiên bản (file version.json đặt cạnh index.html) */
+  var updLast = 0;
+  function checkUpdate(manual) {
+    if (!/^https?:$/.test(location.protocol)) { if (manual) toast('Chỉ kiểm tra được khi mở app bằng đường link'); return; }
+    if (navigator.onLine === false) { if (manual) toast('Đang không có mạng – thử lại khi có mạng', true); return; }
+    updLast = Date.now();
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.v) { if (manual) toast('Không đọc được thông tin phiên bản trên máy chủ', true); return; }
+      if (cmpVer(j.v, APP_VER) > 0) showUpdBar(j.v);
+      else if (manual) toast('Đang dùng phiên bản mới nhất (' + APP_VER + ')');
+    }).catch(function () { if (manual) toast('Không kết nối được máy chủ – thử lại sau', true); });
+  }
+  function showUpdBar(v) {
+    var el = $('#upd-bar');
+    if (!el) { el = document.createElement('div'); el.id = 'upd-bar'; el.className = 'upd-bar'; document.body.appendChild(el); }
+    el.innerHTML = '<span>Đã có <b>phiên bản ' + esc(v) + '</b> (đang dùng ' + APP_VER + ').</span>' +
+      '<button class="btn pri sm" data-act="do-update">Cập nhật ngay</button><button class="btn sm" data-act="upd-later">Để sau</button>';
+  }
+  function doUpdate() {
+    var bar = $('#upd-bar'); if (bar) bar.innerHTML = '<span>Đang tải phiên bản mới…</span>';
+    try { flushAll(); } catch (e) { }
+    var reg = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () { }) : Promise.resolve();
+    Promise.all([reg, fetch('index.html', { cache: 'reload' }).catch(function () { })]).then(function () { setTimeout(function () { location.reload(); }, 300); });
+  }
+
   function loadAll() {
     return Promise.all([Store.get('kv', 'project'), Store.all('hoso'), Store.get('kv', 'catalog'), Store.get('kv', 'autobk-index'), Store.get('kv', 'lastFileBackup')]).then(function (r) {
       bk.index = Array.isArray(r[3]) ? r[3] : []; bk.lastFile = r[4] || 0;
@@ -4950,8 +5035,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       learnNames();
     });
   }
+  var wasSeeded = false;
   Store.open().then(loadAll).then(function () {
     return Store.get('kv', 'seeded').then(function (seeded) {
+      wasSeeded = !!seeded || state.list.length > 0;
       if (!seeded && !state.list.length && window.BTS_SAMPLE) {
         var s = sampleHoso(); state.list.push(s);
         return Promise.all([Store.put('hoso', s.id, s), Store.put('kv', 'seeded', true)]).then(learnNames);
@@ -4962,6 +5049,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     render();
     if (Store.mode() !== 'idb') toast('Trình duyệt không cho dùng IndexedDB – dữ liệu lưu tạm ở localStorage, nhớ sao lưu', true);
     setInterval(autoTick, 15000); setTimeout(autoTick, 5000);
+    afterUpdateNotice(wasSeeded);
+    setTimeout(function () { checkUpdate(false); }, 4000);
+    setInterval(function () { checkUpdate(false); }, 30 * 60000);
+    window.addEventListener('online', function () { checkUpdate(false); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - updLast > 10 * 60000) checkUpdate(false); });
     if (state.project.dgAuto && state.project.dgUrl && navigator.onLine !== false && /^https?:$/.test(location.protocol)) setTimeout(function () { fetchCatalog(false); }, 1200);
   });
 
