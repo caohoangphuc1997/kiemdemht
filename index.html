@@ -269,9 +269,9 @@ body.desk{padding-bottom:0;--cols:44px minmax(240px,1.5fr) minmax(320px,1.7fr) 1
 .desk #rows .rc.item .nm{grid-column:2;grid-row:1}
 .desk #rows .rc.item .rc-mid{grid-column:3;grid-row:1;margin:0;gap:6px}
 .desk #rows .rc.item .rc-res{grid-column:4;grid-row:1;margin:0;text-align:right;font-size:15px}
-.desk #rows .rc.item .rc-res.empty{visibility:hidden}
+.desk #rows .rc.item .rc-res.empty{display:none}
 .desk #rows .rc.item .more{grid-column:5;grid-row:1;min-width:38px;min-height:38px;font-size:18px}
-.desk #rows .rc.item>.sugg{grid-column:2/5;grid-row:1;position:absolute;left:0;right:0;top:calc(100% + 3px);max-height:50vh}
+.desk #rows .rc.item>.sugg{grid-column:2/5;grid-row:2;position:static;max-height:300px;margin:4px 0 2px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .desk #rows .rc.item>.src-tag,.desk #rows .rc.item>.dg-link,.desk #rows .rc.item>.rc-msg,.desk #rows .rc.item>.rc-act{grid-column:2/-1}
 .desk #rows .rc.item>.dg-link{margin-top:4px;padding:3px 4px 3px 8px}
 .desk #rows .rc.item>.dg-link .x{min-height:28px}
@@ -293,6 +293,7 @@ body.desk{padding-bottom:0;--cols:44px minmax(240px,1.5fr) minmax(320px,1.7fr) 1
 kbd{display:inline-block;font:12px ui-monospace,Consolas,monospace;border:1px solid var(--line-s);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff;color:var(--tx)}
 .desk .modal.wide{max-width:900px}
 @media (min-width:1500px){.dk{grid-template-columns:340px minmax(0,1fr)}}
+.desk .sugg{scroll-margin-bottom:76px}
 
 </style>
 </head>
@@ -2999,11 +3000,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
 
 </script>
 <script>
-/* BTSmart Hiện trường – ứng dụng thống kê, kiểm đếm tài sản trên điện thoại (phiên bản 0.7.0) */
+/* BTSmart Hiện trường – ứng dụng thống kê, kiểm đếm tài sản trên điện thoại (phiên bản 0.7.1) */
 (function () {
   'use strict';
   var E = BTSExpr, U = BTSUtil;
-  var APP_VER = '0.7.0';
+  var APP_VER = '0.7.1';
   var SCHEMA = 'btsmart-hientruong/0.3', SCHEMA_V1 = 'btsmart-hientruong/0.1';
   var CAT = BTSCatalog;
 
@@ -4488,6 +4489,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     var top = $('.rc-top', card);
     if (top) box.style.top = (top.offsetTop + top.offsetHeight + 4) + 'px';      /* hộp gợi ý nổi đè lên, không đẩy các dòng bên dưới */
     box.classList.toggle('on', !!html);
+    if (html && isDesk()) box.scrollIntoView({ block: 'nearest' });   /* máy tính: hộp gợi ý nằm ngay dưới hàng, kéo vào tầm nhìn (không che hàng đang nhập) */
   }
   /* Giữ tên gõ tự do: đóng gợi ý, chuyển sang ô kế tiếp (ĐVT nếu chưa chọn, rồi đến ô số liệu) */
   function keepFree(card) {
