@@ -1,4 +1,4 @@
-BTSmart Hiện trường – phiên bản 0.6.8
+BTSmart Hiện trường – phiên bản 0.7.0
 
 ĐƯA LÊN GITHUB PAGES
 1. Giải nén file zip, được thư mục có 7 file (index.html, sw.js, manifest.webmanifest, 2 biểu tượng, don-gia.xlsx, file này).
@@ -52,6 +52,17 @@ NHIỀU NHÓM CÙNG KIỂM ĐẾM MỘT HỘ (VD nhà 5 tầng)
 - Dòng đã gộp chỉ xem được trên máy chính. Cần sửa: nhóm sửa trên máy mình rồi gửi lại – app thay đúng phần cũ,
   không cộng dồn. Bấm "Bỏ" để gỡ một phần đã gộp.
 - Chỉ máy chính chốt, in và lấy chữ ký. Máy nhóm không chốt.
+
+DÙNG TRÊN LAPTOP, MÁY TÍNH (từ bản 0.7.0)
+- Mở cùng link app bằng Chrome hoặc Edge trên máy tính. Màn hình rộng từ 1024 điểm ảnh trở lên thì app tự chuyển sang giao diện máy tính;
+  điện thoại vẫn giữ giao diện cũ.
+- Trang đầu: danh sách hồ sơ dạng bảng (chủ sử dụng, thửa/tờ, số hạng mục, ngày, mã, trạng thái, lỗi). Bấm một dòng để mở.
+- Khi mở hồ sơ: cột trái là danh sách hồ sơ (tìm, chuyển hộ nhanh), bên phải là các thẻ của hồ sơ.
+- Thẻ Hạng mục: mỗi hạng mục một hàng ngang: STT · tên · ĐVT · thông số · khối lượng. Gõ dấu x, +, chữ "bên, mặt…" bằng bàn phím máy tính.
+- Phím tắt: Enter ở ô thông số/số lượng = sang dòng sau (dòng cuối thì thêm hạng mục mới); Ctrl+Enter = thêm hạng mục;
+  ↑ ↓ và Enter = chọn gợi ý đơn giá; Esc = đóng gợi ý. Ctrl+S chỉ báo "đã tự lưu".
+- Dữ liệu trên máy tính lưu riêng trong trình duyệt của máy tính đó, không tự đồng bộ với điện thoại. Muốn chuyển: sao lưu ra file ở máy này,
+  khôi phục ở máy kia (hoặc dùng "Gửi phần kiểm đếm"/"Gộp phần").
 
 CHÂN TỜ BIÊN BẢN (từ bản 0.6.7, sửa ở 0.6.8)
 - Chân mỗi tờ in (PDF và Excel để in) chỉ còn: mã QR · Phiên bản · Tờ i/N · Thời gian kiểm đếm · dòng ghi chú.

@@ -218,6 +218,81 @@ textarea.in{min-height:70px;resize:vertical}
 .add-bar.stick .top-btn{flex:none;width:46px}
 .vtools .chk{border:0;padding:4px 0;gap:6px}
 .vtools .chk input{width:18px;height:18px}
+/* ================= MÀN HÌNH RỘNG (laptop, PC) – từ 0.7.0 ================= */
+.rows-head,.kbd-hint{display:none}
+body.desk{padding-bottom:0;--cols:44px minmax(240px,1.5fr) minmax(320px,1.7fr) 130px 44px}
+.desk main{max-width:none;padding:0}
+.desk .topbar{padding:10px 20px}
+.desk .topbar h1{font-size:18px}
+.desk .in{min-height:38px;font-size:15px;padding:6px 10px}
+.desk .btn{min-height:38px;font-size:14.5px}
+.desk .btn.sm{min-height:32px}
+.dk-page{max-width:1320px;margin:0 auto;padding:16px 24px 32px}
+.dk{display:grid;grid-template-columns:300px minmax(0,1fr);align-items:start}
+.dk-side{position:sticky;top:var(--tb,58px);height:calc(100vh - var(--tb,58px));overflow-y:auto;background:#ECEFEA;border-right:1px solid var(--line);padding:12px}
+.side-head{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.dk-side .hs{padding:9px 10px;margin:0 0 6px;border-radius:9px}
+.dk-side .hs .t{font-size:14.5px}
+.dk-side .hs .m{font-size:12px}
+.dk-side .hs .r2{margin-top:4px}
+.dk-side .hs:hover{border-color:var(--line-s)}
+.dk-side .hs.cur{border-color:var(--pri);background:var(--pri-l);box-shadow:inset 3px 0 0 var(--pri)}
+.dk-main{min-width:0;padding:0 24px 24px}
+.desk .tabs{top:var(--tb,58px);margin:0 -24px;padding:0 24px}
+.desk .tabs button{flex:none;min-width:0;padding:12px 22px;font-size:14.5px}
+/* trang đầu: bảng hồ sơ */
+.hs-tbl{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14.5px}
+.hs-tbl th{text-align:left;font-size:12.5px;font-weight:600;color:var(--mut);background:#F7F8F6;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.hs-tbl td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.hs-tbl tr:last-child td{border-bottom:0}
+.hs-tbl tbody tr{cursor:pointer}
+.hs-tbl tbody tr:hover,.hs-tbl tbody tr:focus{background:var(--pri-l);outline:0}
+.hs-tbl td.t{font-weight:600}
+.hs-tbl td.t .small{display:block;font-weight:400}
+.hs-tbl .r{text-align:right}
+/* thẻ Thông tin, Chốt & in, Ký xác nhận, Cài đặt: chia cột */
+.desk .card.info{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;max-width:1000px}
+.desk .card.info>h2,.desk .card.info>.chk,.desk .card.info>.full,.desk .card.info>div.small{grid-column:1/-1}
+.desk .tabbody.t-info>.card:not(.info){max-width:1000px}
+.desk .tabbody.t-lock,.desk .tabbody.t-sign{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;align-items:start}
+.desk .tabbody.t-lock>.note,.desk .tabbody.t-sign>.note,.desk .tabbody.t-sign>.card:first-child{grid-column:1/-1}
+.desk .set-wrap{columns:2 520px;column-gap:18px}
+.desk .set-wrap>.card{break-inside:avoid;display:inline-block;width:100%}
+/* thẻ Hạng mục: mỗi hạng mục một hàng ngang như bảng */
+.desk .rows-head{display:grid;grid-template-columns:var(--cols);column-gap:8px;padding:6px 12px 6px 14px;font-size:12px;font-weight:600;color:var(--mut);position:sticky;top:calc(var(--tb,58px) + 45px);z-index:11;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:6px}
+.desk .rows-head .r{text-align:right}
+.desk .jump,.desk .chips{flex-wrap:wrap;overflow:visible}
+.desk #rows .rc.item{display:grid;grid-template-columns:var(--cols);column-gap:8px;align-items:center;padding:5px 8px 5px 10px;margin:0 0 4px;border-radius:8px}
+.desk #rows .rc.item .rc-top{display:contents}
+.desk #rows .rc.item .rc-sum{display:none!important}
+.desk #rows .rc.item .rc-no{grid-column:1;grid-row:1}
+.desk #rows .rc.item .nm{grid-column:2;grid-row:1}
+.desk #rows .rc.item .rc-mid{grid-column:3;grid-row:1;margin:0;gap:6px}
+.desk #rows .rc.item .rc-res{grid-column:4;grid-row:1;margin:0;text-align:right;font-size:15px}
+.desk #rows .rc.item .rc-res.empty{visibility:hidden}
+.desk #rows .rc.item .more{grid-column:5;grid-row:1;min-width:38px;min-height:38px;font-size:18px}
+.desk #rows .rc.item>.sugg{grid-column:2/5;grid-row:1;position:absolute;left:0;right:0;top:calc(100% + 3px);max-height:50vh}
+.desk #rows .rc.item>.src-tag,.desk #rows .rc.item>.dg-link,.desk #rows .rc.item>.rc-msg,.desk #rows .rc.item>.rc-act{grid-column:2/-1}
+.desk #rows .rc.item>.dg-link{margin-top:4px;padding:3px 4px 3px 8px}
+.desk #rows .rc.item>.dg-link .x{min-height:28px}
+.desk #rows .rc.item .rc-msg li{padding:4px 8px}
+.desk .rc-msg:empty{display:none}
+.desk .rc-mid .unit{flex:0 0 82px}
+.desk .rc-mid .qty{flex:0 0 96px}
+.desk #rows .rc.grp{padding:6px 8px;margin:12px 0 4px;border-radius:8px}
+.desk #rows .rc.grp.cap2{margin-left:24px}
+.desk #rows .rc.grp .rc-top .in{font-weight:600}
+.desk #rows .rc.grp .more,.desk #rows .rc.grp .fold{min-width:38px;min-height:38px}
+.desk .rc-act{margin-top:6px}
+.desk .vtools .chk:has(input[data-act="thugon"]){display:none}
+.desk .kp{display:none!important}
+.desk .add-bar.stick{margin:10px -24px 0;padding:8px 24px;align-items:center}
+.desk .add-bar.stick .btn{flex:none;padding:8px 18px}
+.desk .add-bar.stick .btn.pri{flex:none}
+.desk .kbd-hint{display:block;margin-left:auto;font-size:12.5px;color:var(--mut);white-space:nowrap}
+kbd{display:inline-block;font:12px ui-monospace,Consolas,monospace;border:1px solid var(--line-s);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff;color:var(--tx)}
+.desk .modal.wide{max-width:900px}
+@media (min-width:1500px){.dk{grid-template-columns:340px minmax(0,1fr)}}
 
 </style>
 </head>
@@ -2924,11 +2999,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
 
 </script>
 <script>
-/* BTSmart Hiện trường – ứng dụng thống kê, kiểm đếm tài sản trên điện thoại (phiên bản 0.6.8) */
+/* BTSmart Hiện trường – ứng dụng thống kê, kiểm đếm tài sản trên điện thoại (phiên bản 0.7.0) */
 (function () {
   'use strict';
   var E = BTSExpr, U = BTSUtil;
-  var APP_VER = '0.6.8';
+  var APP_VER = '0.7.0';
   var SCHEMA = 'btsmart-hientruong/0.3', SCHEMA_V1 = 'btsmart-hientruong/0.1';
   var CAT = BTSCatalog;
 
@@ -3253,11 +3328,31 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
   });
 
   /* ======================= GIAO DIỆN ======================= */
+  /* Màn hình rộng (laptop, PC): danh sách hồ sơ ở cột trái, bảng hạng mục dạng hàng ngang */
+  var DESK = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+  function isDesk() { return !!(DESK && DESK.matches); }
+  function hosoHtml(h) {
+    if (!isDesk()) return viewHoso(h);
+    var s = shownList();
+    return '<div class="dk"><aside class="dk-side">' + sideHead() + '<div id="hs-list">' + listHtml(s.list, s.q) + '</div></aside>' +
+      '<section class="dk-main">' + viewHoso(h) + '</section></div>';
+  }
+  function sideHead() {
+    return '<div class="side-head"><input class="in" type="search" placeholder="Tìm theo tên, số thửa, mã" value="' + esc(state.q) + '" data-search>' +
+      '<button class="btn pri" data-act="new">+ Hồ sơ mới</button></div>';
+  }
   function render() {
-    var app = $('#app');
-    if (state.view === 'hoso' && state.cur) { renderTop('hoso'); app.innerHTML = viewHoso(state.cur); afterHoso(); }
-    else if (state.view === 'settings') { renderTop('settings'); app.innerHTML = viewSettings(); }
-    else { renderTop('list'); app.innerHTML = viewList(); }
+    var app = $('#app'), side = $('.dk-side'), sy = side ? side.scrollTop : 0;
+    document.body.classList.toggle('desk', isDesk());
+    if (state.view === 'hoso' && state.cur) { renderTop('hoso'); app.innerHTML = hosoHtml(state.cur); afterHoso(); }
+    else if (state.view === 'settings') { renderTop('settings'); app.innerHTML = isDesk() ? '<div class="dk-page set-wrap">' + viewSettings() + '</div>' : viewSettings(); }
+    else { renderTop('list'); app.innerHTML = isDesk() ? '<div class="dk-page">' + viewList() + '</div>' : viewList(); }
+    side = $('.dk-side'); if (side) side.scrollTop = sy;
+    var tb = $('#topbar'); if (tb) document.documentElement.style.setProperty('--tb', tb.offsetHeight + 'px');
+  }
+  if (DESK) {
+    var onDesk = function () { if (!$('#preview') && !$('.modal-bg')) render(); };
+    if (DESK.addEventListener) DESK.addEventListener('change', onDesk); else if (DESK.addListener) DESK.addListener(onDesk);
   }
 
   function renderTop(kind) {
@@ -3304,11 +3399,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     return { q: q, list: q ? list.filter(function (h) { return (h.chuSuDung + ' ' + h.thuaDat + ' ' + h.ma + ' ' + h.diaChi).toLowerCase().indexOf(q) >= 0; }) : list };
   }
   function listHtml(shown, q) {
+    if (isDesk() && state.view === 'list') return listTable(shown, q);
     var html = '';
     if (!shown.length) html += '<div class="card mut">Chưa có hồ sơ nào' + (q ? ' khớp với từ khóa.' : '. Bấm “+ Hồ sơ mới” để bắt đầu.') + '</div>';
     shown.forEach(function (h) {
       var an = summaryOf(h);
-      html += '<button class="hs" data-act="open" data-id="' + h.id + '"><div class="t">' + esc(h.chuSuDung || '(chưa có tên chủ sử dụng)') + '</div>' +
+      html += '<button class="hs' + (state.cur && state.cur.id === h.id ? ' cur' : '') + '" data-act="open" data-id="' + h.id + '"><div class="t">' + esc(h.chuSuDung || '(chưa có tên chủ sử dụng)') + '</div>' +
         '<div class="m">Thửa ' + esc(h.thuaDat || '…') + ', tờ bản đồ ' + esc(h.toBanDo || '…') + ' · ' + an.items + ' hạng mục · ngày ' + esc(vnDate(h.ngayKiemDem)) + '</div>' +
         '<div class="r2"><span class="small mut hash">' + esc(h.ma) + ' · v' + h.version + (h.hash ? ' · ' + short(h.hash) : '') + '</span>' + badge(autoStatus(h)) + '</div>' +
         (!h.locked && (an.errors || an.warns) ? '<div class="small" style="margin-top:4px;color:var(--w-tx)">' + (an.errors ? an.errors + ' lỗi · ' : '') + an.warns + ' cảnh báo</div>' : '') +
@@ -3317,12 +3413,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     return html;
   }
 
+  function listTable(shown, q) {
+    if (!shown.length) return '<div class="card mut">Chưa có hồ sơ nào' + (q ? ' khớp với từ khóa.' : '. Bấm “+ Hồ sơ mới” để bắt đầu.') + '</div>';
+    return '<table class="hs-tbl"><thead><tr><th>Chủ sử dụng</th><th>Thửa / tờ</th><th class="r">Hạng mục</th><th>Ngày kiểm đếm</th><th>Mã biên bản</th><th>Trạng thái</th><th>Lỗi, cảnh báo</th></tr></thead><tbody>' +
+      shown.map(function (h) {
+        var an = summaryOf(h);
+        return '<tr data-act="open" data-id="' + h.id + '" tabindex="0"><td class="t">' + esc(h.chuSuDung || '(chưa có tên chủ sử dụng)') + (h.diaChi ? '<span class="small mut">' + esc(h.diaChi) + '</span>' : '') + '</td>' +
+          '<td>' + esc(h.thuaDat || '…') + ' / ' + esc(h.toBanDo || '…') + '</td><td class="r">' + an.items + '</td><td>' + esc(vnDate(h.ngayKiemDem)) + '</td>' +
+          '<td class="hash small">' + esc(h.ma) + ' · v' + h.version + '</td><td>' + badge(autoStatus(h)) + '</td>' +
+          '<td class="small">' + (h.locked ? '<span class="mut">đã chốt</span>' : (an.errors ? '<span class="badge b-red">' + an.errors + ' lỗi</span> ' : '') + (an.warns ? '<span class="badge b-amber">' + an.warns + ' cảnh báo</span>' : (an.errors ? '' : '<span class="mut">không có</span>'))) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
   /* ---------- Một hồ sơ ---------- */
   function viewHoso(h) {
     var tabs = [['info', 'Thông tin'], ['rows', 'Hạng mục'], ['lock', 'Chốt & in'], ['sign', 'Ký xác nhận']];
     var html = '<nav class="tabs">' + tabs.map(function (t) {
       return '<button data-act="tab" data-tab="' + t[0] + '" class="' + (state.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
-    }).join('') + '</nav><div style="padding-top:12px">';
+    }).join('') + '</nav><div class="tabbody t-' + state.tab + '" style="padding-top:12px">';
     if (h.locked && state.tab !== 'sign' && state.tab !== 'lock') {
       html += '<div class="note info">Đã chốt phiên bản ' + h.version + ' lúc ' + esc(vnDateTime(h.lockedAt)) + ' – mã kiểm tra <b class="hash">' + short(h.hash) +
         '</b>. Dữ liệu đã khóa; muốn sửa, vào “Chốt & in” → “Tạo phiên bản điều chỉnh”.</div>';
@@ -3339,7 +3447,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
   }
   function tabInfo(h) {
     var ro = h.locked;
-    return '<div class="card"><h2>Thông tin chủ sử dụng và thửa đất</h2>' +
+    return '<div class="card info"><h2>Thông tin chủ sử dụng và thửa đất</h2>' +
       fieldIn('Tên chủ sử dụng (tổ chức)', 'chuSuDung', h.chuSuDung, ro, ' autocomplete="off"') +
       fieldIn('Địa chỉ', 'diaChi', h.diaChi, ro) +
       '<div class="row"><div class="grow">' + fieldIn('Thửa đất số', 'thuaDat', h.thuaDat, ro, ' inputmode="numeric"') + '</div>' +
@@ -3347,7 +3455,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       '<div class="row"><div class="grow">' + fieldIn('Ngày kiểm đếm', 'ngayKiemDem', h.ngayKiemDem, ro, ' type="date"') + '</div>' +
       '<div class="grow">' + fieldIn('Tổ dân phố', 'toDanPho', h.toDanPho, ro) + '</div></div>' +
       '<label class="chk"><input type="checkbox" data-hf="autoThua"' + (h.autoThua ? ' checked' : '') + (ro ? ' disabled' : '') + '> Tự in dòng “* Tài sản trên thửa đất số … tờ bản đồ số …” ở đầu bảng</label>' +
-      '<label class="f" style="margin-top:10px"><span>Ghi chú nội bộ (không in)</span><textarea class="in" data-hf="ghiChu">' + esc(h.ghiChu) + '</textarea></label>' +
+      '<label class="f full" style="margin-top:10px"><span>Ghi chú nội bộ (không in)</span><textarea class="in" data-hf="ghiChu">' + esc(h.ghiChu) + '</textarea></label>' +
       '<div class="small mut">Mã biên bản: <span class="hash">' + esc(h.ma) + '</span>' + (h.sample ? ' · hồ sơ mẫu' : '') + '</div></div>' +
       '<div class="card"><button class="btn danger" data-act="del-hoso">Xóa hồ sơ này</button></div>';
   }
@@ -3389,7 +3497,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       (state.project.dgHienGia ? ' · ' + esc(rowPrice(r)) + (r.extraDG && r.extraDG.length ? ' · ' + esc(extraText(r.extraDG)) : '') : '') +
       (r.dkDG ? '<span class="dk">Điều kiện áp dụng: ' + esc(r.dkDG.length > 240 ? r.dkDG.slice(0, 240) + '…' : r.dkDG) + '</span>' : '') +
       '</span>' + (ro ? '' : '<button class="x" data-act="unlink" aria-label="Bỏ gắn đơn giá">✕</button>') + '</div>' : '';
-    var cmp = state.project.uiThuGon !== false && isDone(a) && r.id !== state.editId && !open ? ' cmp' : '';
+    var cmp = !isDesk() && state.project.uiThuGon !== false && isDone(a) && r.id !== state.editId && !open ? ' cmp' : '';
     return '<div class="rc item' + open + mark + cmp + '" data-id="' + r.id + '" id="row-' + r.id + '">' + sumHtml(a, no) +
       '<div class="rc-top"><span class="rc-no">' + no + '</span><input class="in nm" data-f="ten" value="' + esc(r.ten) + '"' + RO +
       ' placeholder="Gõ để tìm đơn giá (VD: kx gạch, lát nền 50x50)" autocomplete="off" autocorrect="off" spellcheck="false">' + more + '</div>' +
@@ -3456,6 +3564,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
         return '<button class="chip" data-act="quick" data-name="' + esc(n) + '">+ ' + esc(n) + '</button>';
       }).join('') + '</div>';
     }
+    html += '<div class="rows-head"><span>STT</span><span>Danh mục tài sản</span><span>ĐVT · Thông số kích thước / Số lượng, quy cách</span><span class="r">Khối lượng</span><span></span></div>';
     html += '<div id="rows" class="' + (h.locked ? 'locked' : '') + '">';
     var no = 0;
     an.rows.forEach(function (a) { if (a.r.loai === 'muc') no++; html += rowCard(a, no, h.locked || !!a.r.src); });   /* dòng gộp từ máy khác: chỉ xem, sửa trên máy nhóm rồi gửi lại */
@@ -3463,7 +3572,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
     if (!h.locked) {
       html += '<div class="add-bar stick"><button class="btn pri" data-act="add-item">+ Hạng mục</button>' +
         '<button class="btn" data-act="add-g2">+ Phòng</button><button class="btn" data-act="add-g1">+ Công trình</button>' +
-        '<button class="btn top-btn" data-act="to-top" aria-label="Lên đầu danh sách">↑</button></div>';
+        '<button class="btn top-btn" data-act="to-top" aria-label="Lên đầu danh sách">↑</button>' +
+        '<span class="kbd-hint"><kbd>Enter</kbd> sang dòng sau · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> thêm hạng mục · <kbd>↑</kbd><kbd>↓</kbd> chọn gợi ý</span></div>';
     }
     /* Ô công thức mở bàn phím số của điện thoại; dấu phép tính và chữ chỉ số lần bấm ở hàng phím này. ABC: chuyển sang bàn phím chữ */
     html += '<div class="kp" id="kp">' + [['x', ' x '], ['+', ' + '], ['−', ' - '], ['(', '('], [')', ')'], [',', ','], ['=', '__eq'], ['1/2', '1/2 x '],
@@ -3588,7 +3698,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
   function rerenderRows(focusId, focusField) {
     var h = state.cur; if (!h) return;
     var y = window.scrollY;
-    $('#app').innerHTML = viewHoso(h); applyRowView();
+    var main = isDesk() && $('.dk-main');
+    if (main) { main.innerHTML = viewHoso(h); var hl = $('#hs-list'); if (hl) { var s = shownList(); hl.innerHTML = listHtml(s.list, s.q); } }
+    else $('#app').innerHTML = hosoHtml(h);
+    applyRowView();
     window.scrollTo(0, y);
     if (focusId) {
       var el = document.getElementById('row-' + focusId);
@@ -4397,6 +4510,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BTS_SAMPLE
       opts.forEach(function (o, k) { o.classList.toggle('hi', k === nx); });
     } else if (e.key === 'Enter') { e.preventDefault(); if (cur >= 0) opts[cur].click(); else keepFree(t.closest('.rc')); }
     else if (e.key === 'Escape') { box.classList.remove('on'); box.innerHTML = ''; }
+  });
+  /* Phím tắt khi dùng bàn phím máy tính */
+  document.addEventListener('keydown', function (e) {
+    if (!isDesk()) return;
+    var t = e.target, h = state.cur;
+    if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) { e.preventDefault(); flushAll(); toast('Dữ liệu tự lưu trên máy sau mỗi lần gõ – không cần bấm lưu'); return; }
+    if (e.key === 'Enter' && t.matches && t.matches('tr[data-act="open"]')) { e.preventDefault(); t.click(); return; }
+    if (state.view !== 'hoso' || !h || h.locked || state.tab !== 'rows' || e.defaultPrevented) return;
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); var ab = $('[data-act="add-item"]'); if (ab) ab.click(); return; }
+    if (e.key !== 'Enter' || e.ctrlKey || e.shiftKey || e.altKey || !t.matches || !t.matches('.rc.item .expr, .rc.item [data-f="sl"], .rc.item [data-f="qc"]')) return;
+    e.preventDefault();
+    var card = t.closest('.rc');
+    if (t.matches('[data-f="sl"]')) { var qc = $('[data-f="qc"]', card); if (qc) { qc.focus(); return; } }
+    var nx = card.nextElementSibling;
+    while (nx && (nx.classList.contains('hid') || !nx.classList.contains('item') || !$('.nm:not([readonly])', nx))) nx = nx.nextElementSibling;
+    if (nx) { var f = $('.expr', nx) || $('[data-f="sl"]', nx) || $('.nm', nx); f.focus(); if (f.select) f.select(); nx.scrollIntoView({ block: 'nearest' }); }
+    else { var ad = $('[data-act="add-item"]'); if (ad) ad.click(); }
   });
 
   function startImport(bytes, name, source) {

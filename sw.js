@@ -1,5 +1,5 @@
 /* BTSmart Hiện trường – lưu sẵn ứng dụng để mở được khi không có mạng */
-var CACHE = 'btsmart-ht-0.6.8';
+var CACHE = 'btsmart-ht-0.7.0';
 var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
